@@ -1,4 +1,6 @@
 @font-face{font-family:"Kufi";src:url("fonts/NotoKufiArabic-Regular.ttf") format("truetype");font-weight:400;font-display:block}
+@font-face{font-family:"Rubik";src:url("fonts/Rubik.ttf") format("truetype");font-weight:100 900;font-display:block}
+@font-face{font-family:"Alexandria";src:url("fonts/Alexandria.ttf") format("truetype");font-weight:100 900;font-display:block}
 @font-face{font-family:"Kufi";src:url("fonts/NotoKufiArabic-Medium.ttf") format("truetype");font-weight:500;font-display:block}
 @font-face{font-family:"Kufi";src:url("fonts/NotoKufiArabic-Bold.ttf") format("truetype");font-weight:700;font-display:block}
 @font-face{font-family:"Kufi";src:url("fonts/NotoKufiArabic-Black.ttf") format("truetype");font-weight:900;font-display:block}
@@ -19,7 +21,9 @@
   --r-card:18px; --r-pill:999px; --r-input:10px;
   --row-h:54px;
   --pad:16px;
+  --num:"Rubik";
 }
+body.font-alexandria{--num:"Alexandria"}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
@@ -42,7 +46,7 @@ body::before{
   min-height:100%;
   max-width:520px;margin:0 auto;
   display:flex;flex-direction:column;
-  padding:calc(env(safe-area-inset-top) + var(--s2)) var(--pad) calc(env(safe-area-inset-bottom) + 104px);
+  padding:calc(env(safe-area-inset-top) + var(--s2)) var(--pad) calc(env(safe-area-inset-bottom) + 136px);
 }
 
 /* ---------- top bar ---------- */
@@ -60,7 +64,7 @@ body::before{
 .city-chip:active{background:var(--card-2)}
 
 /* ---------- layout ---------- */
-.screen{display:flex;flex-direction:column;gap:var(--s4);flex:1}
+.screen{display:flex;flex-direction:column;gap:var(--s3);flex:1}
 .hidden{display:none !important}
 .section{display:flex;flex-direction:column;gap:var(--s2)}
 .section-label{
@@ -113,7 +117,7 @@ body::before{
 
 .hero-foot{
   display:flex;align-items:center;gap:var(--s2);
-  margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--line-soft);
+  margin-top:var(--s2);padding-top:var(--s2);border-top:1px solid var(--line-soft);
   font-size:12px;color:var(--muted);
 }
 .dot-sep{color:#3A444F}
@@ -339,8 +343,8 @@ input[type=number]{width:70px;text-align:center}
 .cal-nav b{font-size:14px}
 
 /* ---------- dial ---------- */
-.dial-card{padding-bottom:var(--s2)}
-.dial{position:relative;width:100%;max-width:226px;margin:var(--s1) auto 0;aspect-ratio:1/1}
+.dial-card{position:relative;padding:var(--s3) var(--s4) var(--s2) var(--s6)}
+.dial{position:relative;width:100%;max-width:196px;margin:var(--s1) auto 0;aspect-ratio:1/1}
 .dial svg{width:100%;height:100%;display:block}
 .dial-ticks{fill:none;stroke:#2A333F;stroke-width:1.5;stroke-dasharray:1.5 7;stroke-linecap:round;opacity:.9}
 .seg{fill:none;stroke-width:16;stroke-linecap:round;transition:stroke .4s}
@@ -349,13 +353,39 @@ input[type=number]{width:70px;text-align:center}
 .seg-future{stroke:#2B3542}
 .dial-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}
 .dc-name{font-size:13.5px;color:var(--txt-2);font-weight:500}
-.dc-time{font-size:32px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.dc-time{font-size:30px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.dc-lbl{font-style:normal;font-size:10.5px;color:var(--muted);margin-inline-end:4px}
 .dc-count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .dial-pill{
-  position:absolute;inset-inline-start:-14px;top:50%;transform:translateY(-50%);
+  position:absolute;inset-inline-start:-16px;top:50%;transform:translateY(-50%);z-index:3;
   display:flex;flex-direction:column;align-items:center;gap:1px;
   background:var(--red);color:#fff;border-radius:var(--r-pill);
   padding:6px 8px;box-shadow:0 10px 24px -12px rgba(224,31,45,.9);
 }
 .dial-pill b{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
 .dial-pill span{font-size:8.5px;opacity:.85;line-height:1}
+
+/* ---------- numerals ---------- */
+.p-time,.dc-time,.dc-count,.mini-v,.ring-val,.cal-d,.dial-pill b,.hijri,.hero-foot,.eyebrow{
+  font-family:var(--num),"Kufi",sans-serif;
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum" 1;
+}
+
+/* ---------- motion ---------- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes dialIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 0 rgba(224,31,45,0)}50%{box-shadow:0 0 16px 0 rgba(224,31,45,.28)}}
+.screen{animation:fadeUp .26s ease both}
+.dial{animation:dialIn .5s cubic-bezier(.2,.9,.25,1.05) both}
+.p-row.is-next{animation:glowPulse 3.4s ease-in-out infinite}
+
+.splash{
+  position:fixed;inset:0;z-index:90;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  animation:splashOut .34s ease 0.62s forwards;
+}
+.splash svg{width:64px;height:64px;color:var(--red);filter:drop-shadow(0 0 18px rgba(224,31,45,.5))}
+.splash b{font-family:"Kufi",sans-serif;font-size:19px;font-weight:700;letter-spacing:.4px}
+.splash i{display:block;width:38px;height:2px;border-radius:2px;background:var(--red);opacity:.7}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}

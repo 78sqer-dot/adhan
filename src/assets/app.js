@@ -31,10 +31,13 @@
     dhikrOn: true,
     dhikrStart: 'fajr',
     dhikrEnd: 24,
-    dhikrQuiet: true
+    dhikrQuiet: true,
+    lang: 'ar',
+    numFont: 'rubik'
   };
 
   var state = load();
+  window.__lang = state.lang || 'ar';
   var city = CITIES.filter(function (c) { return c.id === state.cityId; })[0] || CITIES[0];
 
   function load() {
@@ -95,8 +98,8 @@
 
   function hijri(date) {
     try {
-      return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })
-        .format(date).replace('هـ', 'هـ');
+      var loc = (state.lang === 'en') ? 'en-US-u-ca-islamic-umalqura' : 'ar-SA-u-ca-islamic-umalqura-nu-latn';
+      return new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
     } catch (e) {
       return new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'long' }).format(date);
     }
@@ -106,9 +109,9 @@
 
   /* ---------- بناء الجدول ---------- */
   function eventsFor(y, m, d) {
-    var t = dayTimes(y, m, d);
+    var tt = dayTimes(y, m, d);
     return PRAYERS.map(function (p) {
-      return { key: p.key, name: p.name, icon: p.icon, time: t[p.key], date: toDate(y, m, d, t[p.key]) };
+      return { key: p.key, name: t(p.name), icon: p.icon, time: tt[p.key], date: toDate(y, m, d, tt[p.key]) };
     });
   }
   function currentAndNext() {
@@ -155,19 +158,19 @@
 
   function render() {
     var st = currentAndNext();
-    $('#cityName').textContent = city.name;
+    $('#cityName').textContent = t(city.name);
     $('#hijri').textContent = hijri(st.now);
     $('#nextName').textContent = st.next.name;
     $('#nextTime').textContent = hhmm(st.next.time);
     var isToday = st.today.some(function (e) { return e.key === st.next.key; });
-    $('#nextDate').textContent = 'الأذان ' + hhmm(st.next.time);
-    $('#nextAt').textContent = (isToday ? '' : 'غداً · ') + WEEKDAYS[new Date(st.next.date).getDay()];
+    $('#nextDate').textContent = t('الأذان') + ' ' + hhmm(st.next.time);
+    $('#nextAt').textContent = (isToday ? '' : t('غداً') + ' · ') + t(WEEKDAYS[new Date(st.next.date).getDay()]);
 
     buildDial(st);
-    var t = dayTimes(st.lp.y, st.lp.m, st.lp.d);
-    $('#imsak').textContent = hhmm(t.imsak);
-    $('#sunrise').textContent = hhmm(t.sunrise);
-    $('#iftar').textContent = hhmm(t.iftar);
+    var dayT = dayTimes(st.lp.y, st.lp.m, st.lp.d);
+    $('#imsak').textContent = hhmm(dayT.imsak);
+    $('#sunrise').textContent = hhmm(dayT.sunrise);
+    $('#iftar').textContent = hhmm(dayT.iftar);
 
     var list = $('#prayers');
     list.innerHTML = '';
@@ -181,22 +184,24 @@
       li.innerHTML =
         '<svg class="p-ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[p.icon] || '') + '</svg>' +
         '<span class="p-name">' + p.name + '</span>' +
-        (isNext ? '<span class="p-tag">القادمة</span>' : '') +
+        (isNext ? '<span class="p-tag">' + t('القادمة') + '</span>' : '') +
         '<span class="p-time">' + hhmm(p.time) + '</span>';
       list.appendChild(li);
     });
     tick();
   }
 
+  var buzzed = false;
   function tick() {
     var st = currentAndNext();
     var ms = st.next.date.getTime() - st.now.getTime();
+    if (ms <= 0 && !buzzed) { buzzed = true; if (bridge && bridge.tap) bridge.tap(); setTimeout(function () { buzzed = false; }, 5000); }
     if (ms < 0) ms = 0;
     var total = Math.floor(ms / 1000);
     var h = Math.floor(total / 3600), mi = Math.floor((total % 3600) / 60), s = total % 60;
     var label = h > 0 ? (h + ':' + pad(mi)) : (mi + ':' + pad(s));
     if (h === 0 && mi === 0) label = s + ' ث';
-    $('#ringVal').textContent = label;
+    var rn = document.getElementById('ringNum'); if (rn) rn.textContent = label;
     var span = st.prev ? (st.next.date.getTime() - st.prev.date.getTime()) : 3 * 3600 * 1000;
     var done = st.prev ? (st.now.getTime() - st.prev.date.getTime()) : 0;
     var frac = Math.max(0, Math.min(1, done / span));
@@ -213,16 +218,16 @@
     for (var k = 0; k < 7; k++) {
       var dt = new Date(Date.UTC(lp.y, lp.m - 1, lp.d + k, 12));
       var y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate();
-      var t = dayTimes(y, m, d);
+      var dayT = dayTimes(y, m, d);
       PRAYERS.forEach(function (p) {
         if (state.notify[p.key] === false) return;
-        out.push({ at: toDate(y, m, d, t[p.key]).getTime(), kind: 'prayer', key: p.key, name: p.name, time: hhmm(t[p.key]) });
+        out.push({ at: toDate(y, m, d, dayT[p.key]).getTime(), kind: 'prayer', key: p.key, name: p.name, time: hhmm(dayT[p.key]) });
         if (state.preMinutes > 0) {
-          out.push({ at: toDate(y, m, d, t[p.key]).getTime() - state.preMinutes * 60000, kind: 'pre', key: p.key, name: p.name, time: hhmm(t[p.key]) });
+          out.push({ at: toDate(y, m, d, dayT[p.key]).getTime() - state.preMinutes * 60000, kind: 'pre', key: p.key, name: p.name, time: hhmm(dayT[p.key]) });
         }
       });
-      out.push({ at: toDate(y, m, d, t.imsak).getTime(), kind: 'imsak', name: 'الإمساك', time: hhmm(t.imsak) });
-      out.push({ at: toDate(y, m, d, t.iftar).getTime(), kind: 'iftar', name: 'الإفطار', time: hhmm(t.iftar) });
+      out.push({ at: toDate(y, m, d, dayT.imsak).getTime(), kind: 'imsak', name: 'الإمساك', time: hhmm(dayT.imsak) });
+      out.push({ at: toDate(y, m, d, dayT.iftar).getTime(), kind: 'iftar', name: 'الإفطار', time: hhmm(dayT.iftar) });
     }
     if (state.dhikrOn) {
       var startH = state.dhikrStart === 'fajr' ? dayTimes(lp.y, lp.m, lp.d).fajr : (state.dhikrStart || 8);
@@ -287,7 +292,7 @@
     Object.keys(ADHKAR).forEach(function (k) {
       var b = document.createElement('button');
       b.className = 'chip' + (k === adhkarKey ? ' on' : '');
-      b.textContent = ADHKAR[k].title;
+      b.textContent = t(ADHKAR[k].title);
       b.onclick = function () { adhkarKey = k; renderAdhkar(); };
       chips.appendChild(b);
     });
@@ -314,9 +319,24 @@
   }
 
   /* ---------- الإعدادات ---------- */
+  function applyLang() {
+    window.__lang = state.lang || 'ar';
+    document.documentElement.lang = window.__lang;
+    document.documentElement.dir = (window.__lang === 'en') ? 'ltr' : 'rtl';
+    document.body.classList.toggle('font-alexandria', state.numFont === 'alex');
+    $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    render();
+    if (!document.getElementById('screen-settings').classList.contains('hidden')) renderSettings();
+    if (!document.getElementById('screen-adhkar').classList.contains('hidden')) renderAdhkar();
+  }
+
   function renderSettings() {
     var b = $('#settingsBody');
     b.innerHTML = '';
+    b.appendChild(group('اللغة', [
+      selectRow('اللغة', [{ k: 'ar', label: 'العربية' }, { k: 'en', label: 'English' }], state.lang, function (v) { state.lang = v; save(); applyLang(); }),
+      selectRow('خط الأرقام', [{ k: 'rubik', label: 'Rubik' }, { k: 'alex', label: 'Alexandria' }], state.numFont, function (v) { state.numFont = v; save(); applyLang(); })
+    ]));
     b.appendChild(group('الموقع', [
       row('المدينة', city.name + ' — ' + city.country, function () { openCities(); }),
       row('تحديد بالـGPS', bridge ? 'استخدم موقعي الحالي' : 'متاح في التطبيق', function () {
@@ -359,7 +379,7 @@
     var wrap = document.createElement('div');
     wrap.className = 'set-group';
     var h = document.createElement('div');
-    h.className = 'set-title'; h.textContent = title;
+    h.className = 'set-title'; h.textContent = t(title);
     var card = document.createElement('div');
     card.className = 'set-card';
     rows.forEach(function (r) { card.appendChild(r); });
@@ -369,7 +389,7 @@
   function row(label, sub, onclick) {
     var d = document.createElement('div');
     d.className = 'set-row tap';
-    d.innerHTML = '<div><span class="set-label">' + label + '</span><span class="set-sub">' + sub + '</span></div>' +
+    d.innerHTML = '<div><span class="set-label">' + t(label) + '</span><span class="set-sub">' + t(sub) + '</span></div>' +
       '<span class="set-val"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>';
     d.onclick = onclick;
     return d;
@@ -377,11 +397,11 @@
   function selectRow(label, options, value, onchange) {
     var d = document.createElement('div');
     d.className = 'set-row';
-    d.innerHTML = '<span class="set-label">' + label + '</span>';
+    d.innerHTML = '<span class="set-label">' + t(label) + '</span>';
     var s = document.createElement('select');
     options.forEach(function (o) {
       var op = document.createElement('option');
-      op.value = o.k; op.textContent = o.label;
+      op.value = o.k; op.textContent = t(o.label);
       if (String(o.k) === String(value)) op.selected = true;
       s.appendChild(op);
     });
@@ -392,7 +412,7 @@
   function numRow(label, value, onchange) {
     var d = document.createElement('div');
     d.className = 'set-row';
-    d.innerHTML = '<span class="set-label">' + label + '</span>';
+    d.innerHTML = '<span class="set-label">' + t(label) + '</span>';
     var i = document.createElement('input');
     i.type = 'number'; i.value = value; i.min = -60; i.max = 60;
     i.onchange = function () { onchange(parseInt(i.value, 10) || 0); };
@@ -402,7 +422,7 @@
   function toggleRow(label, on, onchange) {
     var d = document.createElement('div');
     d.className = 'set-row';
-    d.innerHTML = '<span class="set-label">' + label + '</span>';
+    d.innerHTML = '<span class="set-label">' + t(label) + '</span>';
     var b = document.createElement('button');
     b.className = 'switch' + (on ? ' on' : '');
     b.onclick = function () { var v = !b.classList.contains('on'); b.classList.toggle('on', v); onchange(v); };
@@ -416,7 +436,7 @@
     wrap.className = 'sheet open';
     var body = document.createElement('div');
     body.className = 'sheet-body';
-    body.innerHTML = '<div class="sheet-head"><h3>' + title + '</h3><button class="sheet-close">إغلاق</button></div>';
+    body.innerHTML = '<div class="sheet-head"><h3>' + t(title) + '</h3><button class="sheet-close">' + t('إغلاق') + '</button></div>';
     body.querySelector('.sheet-close').onclick = function () { wrap.remove(); };
     wrap.onclick = function (e) { if (e.target === wrap) wrap.remove(); };
     build(body);
@@ -431,7 +451,7 @@
       CITIES.forEach(function (c) {
         var b = document.createElement('button');
         b.className = 'city-item' + (c.id === state.cityId ? ' on' : '');
-        b.innerHTML = c.name + '<small>' + c.country + '</small>';
+        b.innerHTML = t(c.name) + '<small>' + t(c.country) + '</small>';
         b.onclick = function () { state.cityId = c.id; city = c; save(); render(); document.querySelectorAll('.sheet').forEach(function (s) { s.remove(); }); };
         g.appendChild(b);
       });
@@ -482,10 +502,10 @@
         for (var i = 0; i < startDow; i++) grid.appendChild(document.createElement('div'));
         var days = new Date(Date.UTC(view.y, view.m, 0, 12)).getUTCDate();
         for (var d = 1; d <= days; d++) {
-          var t = dayTimes(view.y, view.m, d);
+          var calT = dayTimes(view.y, view.m, d);
           var cell = document.createElement('div');
           cell.className = 'cal-d' + (view.y === lp.y && view.m === lp.m && d === lp.d ? ' today' : '');
-          cell.innerHTML = '<b>' + d + '</b><span>' + hhmm(t.fajr) + '</span><span>' + hhmm(t.maghrib) + '</span>';
+          cell.innerHTML = '<b>' + d + '</b><span>' + hhmm(calT.fajr) + '</span><span>' + hhmm(calT.maghrib) + '</span>';
           grid.appendChild(cell);
         }
         wrap.appendChild(grid);
@@ -537,6 +557,12 @@
 
   render();
   var hash = (location.hash || '').replace('#', '');
+  if (hash === 'alex') { state.numFont = 'alex'; document.body.classList.add('font-alexandria'); }
+  if (hash === 'en') { state.lang = 'en'; }
+  if (hash.indexOf('en-') === 0) { state.lang = 'en'; var sub = hash.slice(3);
+    setTimeout(function () { var tb = document.querySelector('.tab[data-tab="' + sub + '"]'); if (tb) tb.click(); else document.getElementById('gearBtn').click(); }, 30); }
+  applyLang();
+  setTimeout(function () { var sp = document.getElementById('splash'); if (sp) sp.remove(); }, 1000);
   if (hash === 'menu') { document.getElementById('fabBtn').click(); }
   if (hash === 'adhkar' || hash === 'settings') {
     var tb = document.querySelector('.tab[data-tab="' + hash + '"]');
