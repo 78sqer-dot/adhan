@@ -158,6 +158,26 @@
     g.innerHTML = html;
   }
 
+
+  /* ---------- ملاءمة تلقائية للارتفاع ---------- */
+  // تصغّر القرص والصفوف تدريجياً حتى تدخل كل المواقيت مع صف الصيام فوق الشريط السفلي
+  var FIT_MIN = 0.78;
+  function fitLayout() {
+    var root = document.documentElement;
+    var app = document.querySelector('.app');
+    if (!app) return;
+    var vh = window.innerHeight || root.clientHeight;
+    root.style.setProperty('--k', '1');
+    var k = 1;
+    // 100px احتياط للشريط السفلي والزر الدائري
+    for (var i = 0; i < 14; i++) {
+      if (app.scrollHeight <= vh) break;
+      k -= 0.02;
+      if (k < FIT_MIN) { k = FIT_MIN; root.style.setProperty('--k', String(k)); break; }
+      root.style.setProperty('--k', String(k));
+    }
+  }
+
   function render() {
     var st = currentAndNext();
     $('#cityName').textContent = t(city.name);
@@ -169,6 +189,7 @@
     $('#nextAt').textContent = (isToday ? '' : t('غداً') + ' · ') + t(WEEKDAYS[new Date(st.next.date).getDay()]);
 
     buildDial(st);
+    fitLayout();
     var dayT = dayTimes(st.lp.y, st.lp.m, st.lp.d);
     $('#imsak').textContent = hhmm(dayT.imsak);
     $('#sunrise').textContent = hhmm(dayT.sunrise);
@@ -572,6 +593,8 @@
     var tb = document.querySelector('.tab[data-tab="' + hash + '"]');
     if (tb) tb.click();
   }
+  window.addEventListener('resize', function () { fitLayout(); });
+  window.addEventListener('orientationchange', function () { setTimeout(fitLayout, 150); });
   setInterval(tick, 1000);
   setInterval(function () { render(); }, 60000);
   scheduleNative();

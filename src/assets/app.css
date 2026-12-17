@@ -22,6 +22,7 @@
   --row-h:54px;
   --pad:16px;
   --num:"Rubik";
+  --k:1;              /* معامل تصغير تلقائي حسب ارتفاع الشاشة */
 }
 body.font-alexandria{--num:"Alexandria"}
 
@@ -64,7 +65,7 @@ body::before{
 .city-chip:active{background:var(--card-2)}
 
 /* ---------- layout ---------- */
-.screen{display:flex;flex-direction:column;gap:var(--s3);flex:1}
+.screen{display:flex;flex-direction:column;gap:calc(var(--s3) * var(--k));flex:1 0 auto}
 .hidden{display:none !important}
 .section{display:flex;flex-direction:column;gap:var(--s2)}
 .section-label{
@@ -123,10 +124,10 @@ body::before{
 .dot-sep{color:#3A444F}
 
 /* ---------- prayer rows ---------- */
-.prayers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s2)}
+.prayers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:calc(var(--s2) * var(--k));flex:0 0 auto}
 .p-row{
   display:flex;align-items:center;gap:var(--s3);
-  height:var(--row-h);
+  height:calc(var(--row-h) * var(--k));min-height:44px;flex:0 0 auto;
   background:var(--card);border:1px solid var(--line);
   border-radius:14px;padding:0 var(--s4);
 }
@@ -146,13 +147,13 @@ body::before{
 }
 
 /* ---------- mini strip ---------- */
-.mini{display:flex;gap:var(--s2)}
+.mini{display:flex;gap:var(--s2);flex:0 0 auto}
 .mini-cell{
-  flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;
-  height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  flex:1 1 0;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  height:calc(60px * var(--k));min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
 }
-.mini-k{font-size:11px;color:var(--muted)}
-.mini-v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.mini-k{font-size:11px;color:var(--muted);white-space:nowrap;overflow:visible;text-overflow:clip;max-width:100%}
+.mini-v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:visible;text-overflow:clip}
 
 .top-actions{display:flex;align-items:center;gap:var(--s2)}
 .icon-btn{
@@ -343,8 +344,8 @@ input[type=number]{width:70px;text-align:center}
 .cal-nav b{font-size:14px}
 
 /* ---------- dial ---------- */
-.dial-card{position:relative;padding:var(--s3) var(--s4) var(--s2) var(--s6)}
-.dial{position:relative;width:100%;max-width:196px;margin:var(--s1) auto 0;aspect-ratio:1/1}
+.dial-card{position:relative;flex:0 0 auto;padding:calc(var(--s3) * var(--k)) var(--s4) calc(var(--s2) * var(--k)) var(--s6)}
+.dial{position:relative;width:100%;max-width:calc(196px * var(--k));margin:var(--s1) auto 0;aspect-ratio:1/1}
 .dial svg{width:100%;height:100%;display:block}
 .dial-ticks{fill:none;stroke:#2A333F;stroke-width:1.5;stroke-dasharray:1.5 7;stroke-linecap:round;opacity:.9}
 .seg{fill:none;stroke-width:16;stroke-linecap:round;transition:stroke .4s}
