@@ -16,6 +16,8 @@ window.EN = {
   'شرق': 'E',
   'غرب': 'W',
   'افتح البوصلة الحيّة لتتبع حركة الجهاز': 'Open the live compass to follow the device',
+  'البوصلة الحيّة': 'Live compass',
+  'تتحرك مع حركة الجهاز': 'Moves with the device',
 
   'الفجر': 'Fajr',
   'الظهر': 'Dhuhr',

@@ -684,9 +684,19 @@
         compassSVG(Math.round(brg)) +
         '<div class="q-deg">' + Math.round(brg) + '°</div>' +
         '<div class="q-sub">' + t('بالدرجات من الشمال (باتجاه عقارب الساعة)') + '</div>' +
-        (bridge && bridge.startCompass ? '<div class="q-hint">' + t('افتح البوصلة الحيّة لتتبع حركة الجهاز') + '</div>' : '');
+        '';
       body.appendChild(box);
-      if (bridge && bridge.startCompass) bridge.startCompass(Math.round(brg), myLat, myLng);
+      if (bridge && bridge.startCompass) {
+        var b = document.createElement('button');
+        b.className = 'q-btn';
+        b.textContent = t('البوصلة الحيّة');
+        b.onclick = function () { bridge.startCompass(Math.round(brg), myLat, myLng); };
+        box.appendChild(b);
+        var h = document.createElement('div');
+        h.className = 'q-hint';
+        h.textContent = t('تتحرك مع حركة الجهاز');
+        box.appendChild(h);
+      }
     });
   }
 
