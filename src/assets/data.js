@@ -101,3 +101,49 @@ window.DHIKR_POOL = [
   'اللهم إني أسألك الهدى والتقى والعفاف والغنى',
   'لا إله إلا الله، محمد رسول الله'
 ];
+
+/* الترجمات الإنكليزية لمعاني الأذكار — النص العربي هو الأصل ويبقى معروضاً فوقها */
+window.ADHKAR_EN = {
+  morning: [
+    ['I seek refuge in Allah from Satan the accursed. Allah — there is no god but He, the Ever-Living, the Sustainer of all. Neither drowsiness nor sleep overtakes Him. To Him belongs all that is in the heavens and the earth. Who could intercede with Him except by His permission? He knows what lies before them and what is behind them, and they encompass nothing of His knowledge except what He wills. His Throne embraces the heavens and the earth, and their preservation does not tire Him. He is the Most High, the Most Great.', 'Qur\'an — al-Baqarah 2:255'],
+    ['Say: He is Allah, the One… (Surah al-Ikhlas); Say: I seek refuge in the Lord of the daybreak… (al-Falaq); Say: I seek refuge in the Lord of mankind… (an-Nas)', 'Qur\'an — the three protective surahs'],
+    ['O Allah, You are my Lord; there is no god but You. You created me and I am Your servant, and I keep Your covenant and promise as much as I can. I seek refuge in You from the evil I have done. I acknowledge Your favour upon me and I acknowledge my sin, so forgive me, for none forgives sins but You.', 'Bukhari — the master supplication for forgiveness'],
+    ['We have entered the morning and the dominion belongs to Allah, and all praise is for Allah. There is no god but Allah alone, with no partner; His is the dominion and His is all praise, and He is able to do all things. My Lord, I ask You for the good of this day and the good after it, and I seek refuge in You from the evil of this day and the evil after it. My Lord, I seek refuge in You from laziness and the frailty of old age; I seek refuge in You from punishment in the Fire and punishment in the grave.', 'Muslim — in the evening it is said: we have entered the evening'],
+    ['O Allah, by You we enter the morning and by You we enter the evening, by You we live and by You we die, and to You is the rising.', 'Tirmidhi'],
+    ['I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad, peace and blessings be upon him, as my prophet.', 'Abu Dawud'],
+    ['In the name of Allah, with whose name nothing on earth or in the heaven can cause harm, and He is the All-Hearing, the All-Knowing.', 'Abu Dawud and Tirmidhi'],
+    ['Allah is sufficient for me; there is no god but Him. In Him I have put my trust, and He is the Lord of the mighty Throne.', 'Abu Dawud'],
+    ['I seek refuge in the perfect words of Allah from the evil of what He has created.', 'Muslim — said in the evening'],
+    ['O Allah, grant me health in my body; O Allah, grant me health in my hearing; O Allah, grant me health in my sight; there is no god but You.', 'Abu Dawud'],
+    ['Glory be to Allah, and praise be to Him.', 'Muslim'],
+    ['There is no god but Allah alone, with no partner. His is the dominion and His is all praise, and He is able to do all things.', 'Bukhari and Muslim'],
+    ['I seek Allah\'s forgiveness and I turn to Him in repentance.', 'Muslim'],
+    ['O Allah, send blessings and peace upon our Prophet Muhammad.', 'Hadith']
+  ],
+  sleep: [
+    ['In Your name, O Allah, I die and I live.', 'Bukhari'],
+    ['O Allah, I surrender myself to You, I turn my face to You, I entrust my affairs to You and I lean my back on You, in hope and in fear of You. There is no refuge and no escape from You except to You. I believe in Your Book which You revealed and in Your Prophet whom You sent.', 'Bukhari and Muslim'],
+    ['Glory be to Allah (33), praise be to Allah (33), and Allah is the Greatest (34).', 'Bukhari and Muslim'],
+    ['O Allah, protect me from Your punishment on the Day You raise Your servants.', 'Abu Dawud and Tirmidhi'],
+    ['Ayat al-Kursi before sleeping.', 'Bukhari'],
+    ['Praise be to Allah, who gave us life after He caused us to die, and to Him is the return.', 'Bukhari — on waking']
+  ],
+  afterprayer: [
+    ['I seek Allah\'s forgiveness (three times). O Allah, You are Peace and from You comes peace; blessed are You, Owner of majesty and honour.', 'Muslim'],
+    ['There is no god but Allah alone, with no partner. His is the dominion and His is all praise, and He is able to do all things. O Allah, none can withhold what You give and none can give what You withhold, and no fortune can benefit its owner against You.', 'Bukhari and Muslim'],
+    ['Glory be to Allah (33), praise be to Allah (33), Allah is the Greatest (33), then: There is no god but Allah alone, with no partner. His is the dominion and His is all praise, and He is able to do all things.', 'Muslim'],
+    ['Ayat al-Kursi (al-Baqarah 2:255).', 'Qur\'an'],
+    ['O Allah, help me to remember You, to thank You and to worship You well.', 'Abu Dawud and Nasa\'i']
+  ],
+  duas: [
+    ['O Allah, I seek refuge in You from worry and grief, from incapacity and laziness, from miserliness and cowardice, from the burden of debt and from being overpowered by others.', 'Bukhari — for worry and grief'],
+    ['There is no god but Allah, the Mighty, the Forbearing; there is no god but Allah, Lord of the mighty Throne; there is no god but Allah, Lord of the heavens and Lord of the earth and Lord of the noble Throne.', 'Bukhari — the supplication in distress'],
+    ['O Allah, suffice me with what You have permitted instead of what You have forbidden, and make me independent of all but You by Your bounty.', 'Tirmidhi — for provision'],
+    ['O Allah, Lord of mankind, remove the harm; heal, for You are the Healer; there is no healer but You; heal with a healing that leaves no illness.', 'Bukhari and Muslim — for healing'],
+    ['I ask Allah the Mighty, Lord of the mighty Throne, to heal you.', 'Abu Dawud and Tirmidhi'],
+    ['Glory be to Him who has subjected this to us, though we could never have subdued it, and to our Lord we shall surely return.', 'Muslim — for travel'],
+    ['O Allah, I ask You for guidance, piety, chastity and contentment.', 'Muslim'],
+    ['O Ever-Living, O Sustainer, by Your mercy I seek help; set right all my affairs and do not leave me to myself for a blink of an eye.', 'Hakim and Nasa\'i'],
+    ['Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.', 'Qur\'an — al-Baqarah 2:201']
+  ]
+};

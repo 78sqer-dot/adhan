@@ -106,6 +106,8 @@
   }
   var WEEKDAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   function hhmm(h) { return AdhanCalc.hhmm(h); }
+  var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function monthName(m) { return t(AR_MONTHS[m-1]); }
 
   /* ---------- بناء الجدول ---------- */
   function eventsFor(y, m, d) {
@@ -304,8 +306,10 @@
       var d = document.createElement('div');
       d.className = 'dhikr';
       var done = (counts[i] || 0) >= it.n;
+      var en = (window.__lang === 'en' && window.ADHKAR_EN && ADHKAR_EN[adhkarKey] && ADHKAR_EN[adhkarKey][i]) ? ADHKAR_EN[adhkarKey][i] : null;
       d.innerHTML = '<div class="dhikr-text">' + it.t + '</div>' +
-        '<div class="dhikr-meta"><span class="dhikr-src">' + it.src + '</span>' +
+        (en ? '<div class="dhikr-en"><span class="dhikr-en-tag">' + t('المعنى') + '</span>' + en[0] + '</div>' : '') +
+        '<div class="dhikr-meta"><span class="dhikr-src">' + (en ? en[1] : it.src) + '</span>' +
         '<button class="counter' + (done ? ' done' : '') + '"><b>' + (counts[i] || 0) + '/' + it.n + '</b></button></div>';
       var btn = d.querySelector('.counter');
       btn.onclick = function () {
@@ -338,7 +342,7 @@
       selectRow('خط الأرقام', [{ k: 'rubik', label: 'Rubik' }, { k: 'alex', label: 'Alexandria' }], state.numFont, function (v) { state.numFont = v; save(); applyLang(); })
     ]));
     b.appendChild(group('الموقع', [
-      row('المدينة', city.name + ' — ' + city.country, function () { openCities(); }),
+      row('المدينة', t(city.name) + ' — ' + t(city.country), function () { openCities(); }),
       row('تحديد بالـGPS', bridge ? 'استخدم موقعي الحالي' : 'متاح في التطبيق', function () {
         if (bridge && bridge.requestLocation) bridge.requestLocation();
       })
@@ -349,7 +353,7 @@
       selectRow('مذهب العصر', [{ k: 'standard', label: 'الجمهور (ظلّ ١)' }, { k: 'hanafi', label: 'الحنفي (ظلّ ٢)' }], state.asr, function (v) { state.asr = v; save(); render(); })
     ]));
     var adjRows = PRAYERS.map(function (p) {
-      return numRow('تعديل ' + p.name, state.adjust[p.key] || 0, function (v) { state.adjust[p.key] = v; save(); render(); });
+      return numRow(t('تعديل') + ' ' + t(p.name), state.adjust[p.key] || 0, function (v) { state.adjust[p.key] = v; save(); render(); });
     });
     b.appendChild(group('تعديل يدوي بالدقائق', adjRows));
     b.appendChild(group('التنبيهات', [
@@ -465,7 +469,7 @@
       [['app', 'نغمة التطبيق'], ['default', 'من نغمات التلفون']].forEach(function (o) {
         var d = document.createElement('div');
         d.className = 'set-row';
-        d.innerHTML = '<span class="set-label">' + o[1] + '</span>' + (state.sound === o[0] ? '<span class="set-val">مختارة</span>' : '');
+        d.innerHTML = '<span class="set-label">' + o[1] + '</span>' + (state.sound === o[0] ? '<span class="set-val">' + t('مختارة') + '</span>' : '');
         d.onclick = function () { state.sound = o[0]; save(); if (bridge && bridge.pickSound) bridge.pickSound(o[0]); document.querySelectorAll('.sheet').forEach(function (s) { s.remove(); }); renderSettings(); };
         g.appendChild(d);
       });
@@ -473,7 +477,7 @@
       var note = document.createElement('p');
       note.className = 'set-sub';
       note.style.padding = '12px 4px 0';
-      note.textContent = 'النغمة نفسها تنطبق على إشعارات الصلاة والذكر.';
+      note.textContent = t('النغمة نفسها تنطبق على إشعارات الصلاة والذكر.');
       body.appendChild(note);
     });
   }
@@ -487,7 +491,7 @@
         wrap.className = 'cal-wrap';
         var nav = document.createElement('div');
         nav.className = 'cal-nav';
-        nav.innerHTML = '<button>السابق</button><b>' + view.m + ' / ' + view.y + '</b><button>التالي</button>';
+        nav.innerHTML = '<button>' + t('السابق') + '</button><b>' + monthName(view.m) + ' ' + view.y + '</b><button>' + t('التالي') + '</button>';
         var btns = nav.querySelectorAll('button');
         btns[0].onclick = function () { view.m--; if (view.m < 1) { view.m = 12; view.y--; } draw(); };
         btns[1].onclick = function () { view.m++; if (view.m > 12) { view.m = 1; view.y++; } draw(); };
@@ -495,7 +499,7 @@
         var grid = document.createElement('div');
         grid.className = 'cal';
         ['أحد', 'إثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'].forEach(function (h) {
-          var e = document.createElement('div'); e.className = 'cal-h'; e.textContent = h; grid.appendChild(e);
+          var e = document.createElement('div'); e.className = 'cal-h'; e.textContent = t(h); grid.appendChild(e);
         });
         var first = new Date(Date.UTC(view.y, view.m - 1, 1, 12));
         var startDow = first.getUTCDay();
@@ -525,10 +529,10 @@
       var box = document.createElement('div');
       box.style.textAlign = 'center';
       box.style.padding = '6px 0 4px';
-      box.innerHTML = '<div style="font-size:12px;color:#8892A0">من ' + city.name + ' إلى الكعبة</div>' +
+      box.innerHTML = '<div style="font-size:12px;color:#8892A0">' + t('من') + ' ' + t(city.name) + ' ' + t('إلى الكعبة') + '</div>' +
         '<div style="font-size:40px;font-weight:900;margin:6px 0 2px">' + Math.round(brg) + '°</div>' +
-        '<div style="font-size:12px;color:#8892A0">بالدرجات من الشمال (باتجاه عقارب الساعة)</div>' +
-        (bridge && bridge.startCompass ? '<div style="margin-top:10px;font-size:13px;color:#E01F2D">البوصلة الحيّة تظهر في التطبيق</div>' : '');
+        '<div style="font-size:12px;color:#8892A0">' + t('بالدرجات من الشمال (باتجاه عقارب الساعة)') + '</div>' +
+        (bridge && bridge.startCompass ? '<div style="margin-top:10px;font-size:13px;color:#E01F2D">' + t('البوصلة الحيّة تظهر في التطبيق') + '</div>' : '');
       body.appendChild(box);
       if (bridge && bridge.startCompass) bridge.startCompass(Math.round(brg));
     });
