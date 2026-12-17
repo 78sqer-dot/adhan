@@ -543,7 +543,7 @@
     var d = document.createElement('div');
     d.className = 'set-row tap';
     d.innerHTML = '<div><span class="set-label">' + t(label) + '</span><span class="set-sub">' + t(sub) + '</span></div>' +
-      '<span class="set-val"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>';
+      '<span class="set-val"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>';
     d.onclick = onclick;
     return d;
   }
