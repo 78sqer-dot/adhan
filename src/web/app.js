@@ -502,6 +502,7 @@
         PRAYERS.forEach(function (p) { state.notify[p.key] = v; }); save();
       }),
       row('نغمة الإشعار', state.sound === 'app' ? 'نغمة التطبيق' : 'من نغمات التلفون', function () { openTones(); }),
+      row('صوت الإشعار بإعدادات أندرويد', 'إذا الإشعار ساكت — اضبط الصوت من هون', function () { if (bridge && bridge.channelSettings) bridge.channelSettings(); }),
       row('إشعار فوري', 'اختبار شكل الإشعار والنغمة', function () { if (bridge && bridge.testNotification) bridge.testNotification('prayer'); }),
       row('منبّه بعد دقيقة', 'اختبار المسار الكامل: منبّه ← إشعار والتطبيق مسكّر', function () { if (bridge && bridge.testAlarm) bridge.testAlarm(60); })
     ]));

@@ -27,6 +27,8 @@ window.EN = {
   'الشروق': 'Sunrise',
   'الإمساك': 'Imsak',
   'تنبيه الإمساك': 'Imsak alert',
+  'صوت الإشعار بإعدادات أندرويد': 'Notification sound in Android settings',
+  'إذا الإشعار ساكت — اضبط الصوت من هون': 'If it stays silent, set the sound here',
   'الإفطار': 'Iftar',
   'الصيام والشروق': 'Fasting & sunrise',
   'القادمة': 'Next',

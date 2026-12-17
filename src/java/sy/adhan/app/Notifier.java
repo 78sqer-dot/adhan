@@ -13,15 +13,28 @@ import android.os.Build;
 
 public class Notifier {
 
-    public static final String CH_PRAYER_APP = "prayer_app_v1";
-    public static final String CH_PRAYER_SYS = "prayer_sys_v1";
-    public static final String CH_PRE_APP = "pre_app_v1";
-    public static final String CH_PRE_SYS = "pre_sys_v1";
-    public static final String CH_DHIKR_APP = "dhikr_app_v1";
-    public static final String CH_DHIKR_SYS = "dhikr_sys_v1";
+    /* v2: قنوات جديدة — أندرويد ما بيسمح بتغيير الصوت/الأهمية لقناة موجودة،
+       فأي إصلاح بالصوت لازمه معرّف جديد. القديمة بتنحذف بـensureChannels. */
+    public static final String CH_PRAYER_APP = "prayer_v2_app";
+    public static final String CH_PRAYER_SYS = "prayer_v2_sys";
+    public static final String CH_PRE_APP = "pre_v2_app";
+    public static final String CH_PRE_SYS = "pre_v2_sys";
+    public static final String CH_DHIKR_APP = "dhikr_v2_app";
+    public static final String CH_DHIKR_SYS = "dhikr_v2_sys";
 
+    private static final String[] OLD_CHANNELS = {
+            "prayer_app_v1", "prayer_sys_v1", "pre_app_v1", "pre_sys_v1", "dhikr_app_v1", "dhikr_sys_v1"
+    };
+
+    /** القناة المستعملة حالياً لإشعارات الصلاة — للانتقال لإعداداتها من التطبيق. */
+    public static String currentPrayerChannel(Context c) {
+        return "app".equals(soundMode(c)) ? CH_PRAYER_APP : CH_PRAYER_SYS;
+    }
+
+    /* اسم المورد بدل رقمه: رقم المورد بيتغيّر مع كل بناء، والقناة بتحفظ الـURI،
+       فكان الصوت بيضيع بعد أي تحديث. */
     private static Uri toneUri(Context c) {
-        return Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.tone4);
+        return Uri.parse("android.resource://" + c.getPackageName() + "/raw/tone4");
     }
 
     private static String soundMode(Context c) {
@@ -30,7 +43,7 @@ public class Notifier {
     }
 
     private static void channel(Context c, String id, String name, String desc, int importance,
-                                boolean sound, boolean useAppTone, long[] pattern) {
+                                boolean sound, boolean useAppTone, long[] pattern, int usage) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
@@ -39,10 +52,12 @@ public class Notifier {
         ch.enableVibration(pattern != null);
         if (pattern != null) ch.setVibrationPattern(pattern);
         ch.setShowBadge(true);
+        ch.enableLights(true);
+        ch.setLightColor(0xFFD9C08C);
         ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         if (sound) {
             AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setUsage(usage)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
             ch.setSound(useAppTone ? toneUri(c) : android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, attrs);
@@ -54,6 +69,8 @@ public class Notifier {
 
     public static void ensureChannels(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
         long[] pray = new long[]{0, 400, 220, 400};
         long[] soft = new long[]{0, 200};
         boolean en = en(c);
@@ -66,12 +83,15 @@ public class Notifier {
         String dPray = en ? "Adhan time alert" : "تنبيه وقت الأذان";
         String dPre = en ? "Ten minutes before the prayer" : "تنبيه قبل الصلاة بعشر دقائق";
         String dDhikr = en ? "An hourly dhikr" : "ذكر كل ساعة";
-        channel(c, CH_PRAYER_APP, chPray, dPray, NotificationManager.IMPORTANCE_HIGH, true, true, pray);
-        channel(c, CH_PRAYER_SYS, chPraySys, dPray, NotificationManager.IMPORTANCE_HIGH, true, false, pray);
-        channel(c, CH_PRE_APP, chPre, dPre, NotificationManager.IMPORTANCE_HIGH, true, true, soft);
-        channel(c, CH_PRE_SYS, chPreSys, dPre, NotificationManager.IMPORTANCE_HIGH, true, false, soft);
-        channel(c, CH_DHIKR_APP, chDhikr, dDhikr, NotificationManager.IMPORTANCE_DEFAULT, true, true, soft);
-        channel(c, CH_DHIKR_SYS, chDhikrSys, dDhikr, NotificationManager.IMPORTANCE_DEFAULT, true, false, soft);
+        channel(c, CH_PRAYER_APP, chPray, dPray, NotificationManager.IMPORTANCE_HIGH, true, true, pray, AudioAttributes.USAGE_ALARM);
+        channel(c, CH_PRAYER_SYS, chPraySys, dPray, NotificationManager.IMPORTANCE_HIGH, true, false, pray, AudioAttributes.USAGE_ALARM);
+        channel(c, CH_PRE_APP, chPre, dPre, NotificationManager.IMPORTANCE_HIGH, true, true, soft, AudioAttributes.USAGE_ALARM);
+        channel(c, CH_PRE_SYS, chPreSys, dPre, NotificationManager.IMPORTANCE_HIGH, true, false, soft, AudioAttributes.USAGE_ALARM);
+        channel(c, CH_DHIKR_APP, chDhikr, dDhikr, NotificationManager.IMPORTANCE_DEFAULT, true, true, soft, AudioAttributes.USAGE_NOTIFICATION);
+        channel(c, CH_DHIKR_SYS, chDhikrSys, dDhikr, NotificationManager.IMPORTANCE_DEFAULT, true, false, soft, AudioAttributes.USAGE_NOTIFICATION);
+        for (String old : OLD_CHANNELS) {
+            try { nm.deleteNotificationChannel(old); } catch (Exception ignored) { }
+        }
     }
 
     private static String channelFor(Context c, String kind) {
@@ -165,6 +185,7 @@ public class Notifier {
                 .setAutoCancel(true)
                 .setContentIntent(pi)
                 .setCategory("dhikr".equals(kind) ? Notification.CATEGORY_REMINDER : Notification.CATEGORY_ALARM)
+                .setOnlyAlertOnce(false)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setShowWhen(true);
         // يبان على الشاشة المقفلة متل المنبّه (يحتاج إذن USE_FULL_SCREEN_INTENT على أندرويد 14+)

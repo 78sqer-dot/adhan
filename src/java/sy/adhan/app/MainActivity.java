@@ -346,6 +346,26 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void channelSettings() {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 26) {
+                            Intent i = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS);
+                            i.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                            i.putExtra(Settings.EXTRA_CHANNEL_ID, Notifier.currentPrayerChannel(MainActivity.this));
+                            startActivity(i);
+                        } else {
+                            toast("جهازك ما بيحتاج هالإعداد");
+                        }
+                    } catch (Exception e) {
+                        toast("افتح إعدادات التطبيق ← الإشعارات");
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void requestExactAlarm() {
             runOnUiThread(new Runnable() {
                 public void run() {
