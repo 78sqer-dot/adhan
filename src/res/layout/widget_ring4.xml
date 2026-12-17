@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:padding="16dp">
+
+    <ImageView
+        android:id="@+id/w_ring"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitCenter" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center">
+
+        <TextView
+            android:id="@+id/w_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="15sp"
+            android:maxLines="1"
+            android:fontFamily="@font/notokufi_bold"
+            android:textColor="#D9C08C"
+            android:text="الفجر" />
+
+        <TextView
+            android:id="@+id/w_cd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:textSize="44sp"
+            android:maxLines="1"
+            android:fontFamily="@font/playfairnum"
+            android:fontFeatureSettings="'lnum' 1"
+            android:textColor="#EDF1F6"
+            android:text="3:47" />
+
+        <TextView
+            android:id="@+id/w_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:maxLines="1"
+            android:fontFamily="@font/playfairnum"
+            android:fontFeatureSettings="'lnum' 1"
+            android:textColor="#8A93A0"
+            android:text="05:08" />
+    </LinearLayout>
+</FrameLayout>

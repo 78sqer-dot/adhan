@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@drawable/widget_bg"
+    android:paddingStart="18dp"
+    android:paddingEnd="18dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="14dp">
+
+    <ImageView
+        android:layout_width="72dp"
+        android:layout_height="10dp"
+        android:src="@drawable/ornament"
+        android:scaleType="fitXY" />
+
+    <TextView
+        android:id="@+id/w_verse"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:textSize="13sp"
+        android:fontFamily="@font/notokufi_bold"
+        android:textColor="#EDF1F6"
+        android:text="إِنَّ مَعَ ٱلْعُسْرِ يُسْرًۭا" />
+
+    <TextView
+        android:id="@+id/w_ref"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="9sp"
+        android:textColor="#D9C08C"
+        android:text="الشرح ٦" />
+
+    <ImageView
+        android:layout_width="72dp"
+        android:layout_height="10dp"
+        android:layout_marginTop="8dp"
+        android:src="@drawable/ornament"
+        android:scaleType="fitXY" />
+</LinearLayout>

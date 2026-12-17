@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@drawable/widget_bg"
+    android:padding="10dp">
+
+    <TextView
+        android:id="@+id/w_city"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="9sp"
+        android:textColor="#8A93A0"
+        android:text="بيروت" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <LinearLayout
+            android:id="@+id/p_fajr"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/widget_pill"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="الفجر" />
+            <TextView android:id="@+id/p_fajr_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="05:08" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/p_dhuhr"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/widget_pill"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="الظهر" />
+            <TextView android:id="@+id/p_dhuhr_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="11:34" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/p_asr"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/widget_pill"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="العصر" />
+            <TextView android:id="@+id/p_asr_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="14:13" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/p_maghrib"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/widget_pill"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="المغرب" />
+            <TextView android:id="@+id/p_maghrib_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="16:31" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/p_isha"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="@drawable/widget_pill"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="العشاء" />
+            <TextView android:id="@+id/p_isha_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="17:56" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="@drawable/widget_bg"
+    android:padding="10dp">
+
+    <TextView
+        android:id="@+id/w_hday"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:textSize="38sp"
+        android:maxLines="1"
+        android:fontFamily="@font/playfairnum"
+        android:fontFeatureSettings="'lnum' 1"
+        android:textColor="#EDF1F6"
+        android:text="8" />
+
+    <TextView
+        android:id="@+id/w_hmonth"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="1dp"
+        android:textSize="12sp"
+        android:maxLines="1"
+        android:fontFamily="@font/notokufi_bold"
+        android:textColor="#D9C08C"
+        android:text="رجب ١٤٤٨" />
+
+    <TextView
+        android:id="@+id/w_gdate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:textSize="9sp"
+        android:maxLines="1"
+        android:textColor="#8A93A0"
+        android:text="18 كانون الأول" />
+</LinearLayout>

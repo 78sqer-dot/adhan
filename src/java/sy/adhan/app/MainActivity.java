@@ -346,6 +346,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setWidgetMeta(String json) {
+            getSharedPreferences("adhan", MODE_PRIVATE).edit().putString("widgetMeta", json).apply();
+        }
+
+        @JavascriptInterface
         public void channelSettings() {
             runOnUiThread(new Runnable() {
                 public void run() {

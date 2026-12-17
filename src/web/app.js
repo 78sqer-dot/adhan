@@ -333,6 +333,23 @@
     window.__lastSchedule = out.slice(0, 400);
     if (!__hasBridge) return;
     try { if (bridge.setWidgetCity) bridge.setWidgetCity(t(city.name)); } catch (e) { }
+    try {
+      if (bridge.setWidgetMeta) {
+        var today = dayTimes(lp.y, lp.m, lp.d);
+        var hs = String(hijri(new Date())).split(' ');
+        var nowD = new Date();
+        bridge.setWidgetMeta(JSON.stringify({
+          city: t(city.name),
+          hDay: hs[0] || '',
+          hMonth: ((hs[1] || '') + ' ' + (hs[2] || '')).trim(),
+          gDate: nowD.getDate() + ' ' + monthName(nowD.getMonth() + 1),
+          times: {
+            fajr: hhmm(today.fajr), dhuhr: hhmm(today.dhuhr), asr: hhmm(today.asr),
+            maghrib: hhmm(today.maghrib), isha: hhmm(today.isha)
+          }
+        }));
+      }
+    } catch (e) { }
     bridge.setSchedule(JSON.stringify(out.slice(0, 400)));
   }
 

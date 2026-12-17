@@ -37,6 +37,7 @@
         android:maxLines="1"
         android:includeFontPadding="false"
         android:fontFamily="@font/playfairnum"
+        android:fontFeatureSettings="'lnum' 1"
         android:textColor="#EDF1F6"
         android:text="3:47" />
 
@@ -47,6 +48,7 @@
         android:textSize="11sp"
         android:maxLines="1"
         android:fontFamily="@font/playfairnum"
+        android:fontFeatureSettings="'lnum' 1"
         android:textColor="#AEB6C0"
         android:text="05:08" />
 </LinearLayout>

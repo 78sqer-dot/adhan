@@ -31,7 +31,7 @@ public class AdhanWidget extends AppWidgetProvider {
     public void onReceive(Context c, Intent i) {
         super.onReceive(c, i);
         if (ACTION_TICK.equals(i.getAction())) {
-            updateAll(c);
+            Widgets.updateAll(c);
             if (isScreenOn(c)) scheduleNextMinute(c);
         }
     }
