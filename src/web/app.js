@@ -426,16 +426,25 @@
     } catch (e) { }
     var badge = function (ok) { return ok ? 'مضبوط' : 'يحتاج سماح'; };
     var rows = [
-      row('إذن الإشعارات', badge(notifOk), function () { if (bridge && bridge.requestNotificationPermission) bridge.requestNotificationPermission(); }),
+      row('التشغيل التلقائي', 'الأهم — اسمح للتطبيق يشتغل من حالو', function () { if (bridge && bridge.openAutostart) bridge.openAutostart(); else openAutostartHelp(); }),
+      row('قفل التطبيق', 'ثبّته في قائمة التطبيقات', function () { openRecentsHelp(); }),
+      row('بلا قيود بطارية', badge(battOk), function () { if (bridge && bridge.requestBatteryExemption) bridge.requestBatteryExemption(); }),
       row('المنبّهات الدقيقة', badge(exactOk), function () { if (bridge && bridge.requestExactAlarm) bridge.requestExactAlarm(); }),
-      row('بلا قيود بطارية', badge(battOk), function () { if (bridge && bridge.requestBatteryExemption) bridge.requestBatteryExemption(); })
+      row('إذن الإشعارات', badge(notifOk), function () { if (bridge && bridge.requestNotificationPermission) bridge.requestNotificationPermission(); }),
+      row('اختبار المنبّه', 'بعد دقيقة، والتطبيق مسكّر', function () { if (bridge && bridge.testAlarm) bridge.testAlarm(60); })
     ];
-    if (devName() === 'Xiaomi' || devName() === 'Huawei' || devName() === 'Oppo' || devName() === 'Vivo') {
-      rows.unshift(row('التشغيل التلقائي', 'افتحه واسمح للتطبيق', function () { if (bridge && bridge.openAutostart) bridge.openAutostart(); }));
-      rows.push(row('قفل التطبيق', 'ثبّته في قائمة التطبيقات', function () { openRecentsHelp(); }));
-    }
-    rows.push(row('اختبار المنبّه', 'بعد دقيقة، والتطبيق مسكّر', function () { if (bridge && bridge.testAlarm) bridge.testAlarm(60); }));
     return group('موثوقية الإشعارات — ' + devName(), rows);
+  }
+  function openAutostartHelp() {
+    sheet('التشغيل التلقائي', function (body) {
+      var d = document.createElement('div');
+      d.className = 'set-card';
+      d.innerHTML = '<div class="set-row"><div><div class="set-label">على Xiaomi / Redmi</div>' +
+        '<div class="set-sub">الإعدادات ← التطبيقات ← إدارة التطبيقات ← أذان ← التشغيل التلقائي، وفعّله.</div></div></div>' +
+        '<div class="set-row"><div><div class="set-label">ليش؟</div>' +
+        '<div class="set-sub">بدونو النظام بيوقف التطبيق بعد ما تسكّرو، وما بيوصل الأذان.</div></div></div>';
+      body.appendChild(d);
+    });
   }
   function openRecentsHelp() {
     sheet('خلّي الإشعارات توصل دايماً', function (body) {
@@ -670,14 +679,42 @@
       brg = (brg + 360) % 360;
       var box = document.createElement('div');
       box.style.textAlign = 'center';
-      box.style.padding = '6px 0 4px';
-      box.innerHTML = '<div style="font-size:12px;color:#8892A0">' + t('من') + ' ' + t(city.name) + ' ' + t('إلى الكعبة') + '</div>' +
-        '<div style="font-size:40px;font-weight:900;margin:6px 0 2px">' + Math.round(brg) + '°</div>' +
-        '<div style="font-size:12px;color:#8892A0">' + t('بالدرجات من الشمال (باتجاه عقارب الساعة)') + '</div>' +
-        (bridge && bridge.startCompass ? '<div style="margin-top:10px;font-size:13px;color:#E01F2D">' + t('البوصلة الحيّة تظهر في التطبيق') + '</div>' : '');
+      box.style.padding = '2px 0 4px';
+      box.innerHTML = '<div class="q-sub">' + t('من') + ' ' + t(city.name) + ' ' + t('إلى الكعبة') + '</div>' +
+        compassSVG(Math.round(brg)) +
+        '<div class="q-deg">' + Math.round(brg) + '°</div>' +
+        '<div class="q-sub">' + t('بالدرجات من الشمال (باتجاه عقارب الساعة)') + '</div>' +
+        (bridge && bridge.startCompass ? '<div class="q-hint">' + t('افتح البوصلة الحيّة لتتبع حركة الجهاز') + '</div>' : '');
       body.appendChild(box);
       if (bridge && bridge.startCompass) bridge.startCompass(Math.round(brg), myLat, myLng);
     });
+  }
+
+  /* حلقة القبلة — نفس شكل البوصلة الأصلية، مرسومة بـSVG */
+  function compassSVG(brg) {
+    var C = 150, R = 128, s = '';
+    s += '<svg class="q-ring" viewBox="0 0 300 300" role="img" aria-label="' + brg + '°">';
+    s += '<circle cx="150" cy="150" r="' + R + '" fill="none" stroke="#2A2F37" stroke-width="1.4"/>';
+    s += '<circle cx="150" cy="150" r="' + (R - 7) + '" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="9"/>';
+    for (var i = 0; i < 72; i++) {
+      var ang = i * 5, major = (i % 9 === 0);
+      var rad = ang * Math.PI / 180;
+      var r1 = R - 5, r2 = r1 - (major ? 9 : 5);
+      var x1 = C + Math.sin(rad) * r1, y1 = C - Math.cos(rad) * r1;
+      var x2 = C + Math.sin(rad) * r2, y2 = C - Math.cos(rad) * r2;
+      s += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + (major ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.16)') + '" stroke-width="' + (major ? 1.6 : 1) + '"/>';
+    }
+    s += '<text x="150" y="52" text-anchor="middle" class="q-card">' + t('شمال') + '</text>';
+    s += '<text x="150" y="258" text-anchor="middle" class="q-card">' + t('جنوب') + '</text>';
+    s += '<text x="244" y="155" text-anchor="middle" class="q-card">' + t('شرق') + '</text>';
+    s += '<text x="56" y="155" text-anchor="middle" class="q-card">' + t('غرب') + '</text>';
+    s += '<g transform="rotate(' + brg + ' 150 150)">' +
+      '<path d="M150 42 L131 152 L150 138 L169 152 Z" fill="#D9C08C"/>' +
+      '<path d="M150 58 L141 138 L150 131 L159 138 Z" fill="#141109" opacity=".55"/>' +
+      '</g>';
+    s += '<circle cx="150" cy="150" r="4" fill="#3A414B"/>';
+    s += '</svg>';
+    return s;
   }
 
   /* ---------- ربط ---------- */
