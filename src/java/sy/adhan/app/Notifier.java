@@ -56,12 +56,22 @@ public class Notifier {
         if (Build.VERSION.SDK_INT < 26) return;
         long[] pray = new long[]{0, 400, 220, 400};
         long[] soft = new long[]{0, 200};
-        channel(c, CH_PRAYER_APP, "إشعار الصلاة", "تنبيه وقت الأذان", NotificationManager.IMPORTANCE_HIGH, true, true, pray);
-        channel(c, CH_PRAYER_SYS, "إشعار الصلاة (نغمة التلفون)", "تنبيه وقت الأذان", NotificationManager.IMPORTANCE_HIGH, true, false, pray);
-        channel(c, CH_PRE_APP, "تنبيه قبل الأذان", "تنبيه قبل الصلاة بعشر دقائق", NotificationManager.IMPORTANCE_HIGH, true, true, soft);
-        channel(c, CH_PRE_SYS, "تنبيه قبل الأذان (نغمة التلفون)", "تنبيه قبل الصلاة بعشر دقائق", NotificationManager.IMPORTANCE_HIGH, true, false, soft);
-        channel(c, CH_DHIKR_APP, "إشعارات الذكر", "ذكر كل ساعة", NotificationManager.IMPORTANCE_DEFAULT, true, true, soft);
-        channel(c, CH_DHIKR_SYS, "إشعارات الذكر (نغمة التلفون)", "ذكر كل ساعة", NotificationManager.IMPORTANCE_DEFAULT, true, false, soft);
+        boolean en = en(c);
+        String chPray = en ? "Prayer notification" : "إشعار الصلاة";
+        String chPraySys = en ? "Prayer notification (phone sound)" : "إشعار الصلاة (نغمة التلفون)";
+        String chPre = en ? "Before adhan" : "تنبيه قبل الأذان";
+        String chPreSys = en ? "Before adhan (phone sound)" : "تنبيه قبل الأذان (نغمة التلفون)";
+        String chDhikr = en ? "Dhikr reminders" : "إشعارات الذكر";
+        String chDhikrSys = en ? "Dhikr reminders (phone sound)" : "إشعارات الذكر (نغمة التلفون)";
+        String dPray = en ? "Adhan time alert" : "تنبيه وقت الأذان";
+        String dPre = en ? "Ten minutes before the prayer" : "تنبيه قبل الصلاة بعشر دقائق";
+        String dDhikr = en ? "An hourly dhikr" : "ذكر كل ساعة";
+        channel(c, CH_PRAYER_APP, chPray, dPray, NotificationManager.IMPORTANCE_HIGH, true, true, pray);
+        channel(c, CH_PRAYER_SYS, chPraySys, dPray, NotificationManager.IMPORTANCE_HIGH, true, false, pray);
+        channel(c, CH_PRE_APP, chPre, dPre, NotificationManager.IMPORTANCE_HIGH, true, true, soft);
+        channel(c, CH_PRE_SYS, chPreSys, dPre, NotificationManager.IMPORTANCE_HIGH, true, false, soft);
+        channel(c, CH_DHIKR_APP, chDhikr, dDhikr, NotificationManager.IMPORTANCE_DEFAULT, true, true, soft);
+        channel(c, CH_DHIKR_SYS, chDhikrSys, dDhikr, NotificationManager.IMPORTANCE_DEFAULT, true, false, soft);
     }
 
     private static String channelFor(Context c, String kind) {
@@ -71,13 +81,50 @@ public class Notifier {
         return app ? CH_PRAYER_APP : CH_PRAYER_SYS;
     }
 
-    public static void show(Context c, String kind, String name, String time, String text) {
+    /* هل الواجهة إنكليزية؟ (تُقرأ من إعدادات التطبيق المحفوظة) */
+    private static boolean en(Context c) {
+        try {
+            String cfg = c.getSharedPreferences("adhan", Context.MODE_PRIVATE).getString("config", "");
+            return cfg != null && cfg.indexOf("\"lang\":\"en\"") >= 0;
+        } catch (Exception e) { return false; }
+    }
+
+    private static String pNameEN(String key) {
+        if ("fajr".equals(key)) return "Fajr";
+        if ("dhuhr".equals(key)) return "Dhuhr";
+        if ("asr".equals(key)) return "Asr";
+        if ("maghrib".equals(key)) return "Maghrib";
+        if ("isha".equals(key)) return "Isha";
+        return null;
+    }
+
+    public static void show(Context c, String kind, String key, String name, String time, String text) {
         ensureChannels(c);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
 
+        boolean english = en(c);
+        String enName = pNameEN(key);
+        if (english && enName != null) name = enName;
         String title, body;
-        if ("dhikr".equals(kind)) {
+        if (english) {
+            if ("dhikr".equals(kind)) {
+                title = "Hourly dhikr";
+                body = text;
+            } else if ("pre".equals(kind)) {
+                title = "Soon — " + name;
+                body = "Adhan at " + time;
+            } else if ("imsak".equals(kind)) {
+                title = "Imsak " + time;
+                body = "Stop eating and drinking";
+            } else if ("iftar".equals(kind)) {
+                title = "Iftar " + time;
+                body = "Time to break the fast";
+            } else {
+                title = "It is time for " + name;
+                body = "Adhan at " + time;
+            }
+        } else if ("dhikr".equals(kind)) {
             title = "ذكر الساعة";
             body = text;
         } else if ("pre".equals(kind)) {

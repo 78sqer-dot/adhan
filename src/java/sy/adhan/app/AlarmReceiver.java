@@ -11,7 +11,8 @@ public class AlarmReceiver extends BroadcastReceiver {
         String name = i.getStringExtra("name");
         String time = i.getStringExtra("time");
         String text = i.getStringExtra("text");
-        Notifier.show(c, kind == null ? "prayer" : kind, name == null ? "" : name,
+        String key = i.getStringExtra("key");
+        Notifier.show(c, kind == null ? "prayer" : kind, key == null ? "" : key, name == null ? "" : name,
                 time == null ? "" : time, text == null ? "" : text);
     }
 }

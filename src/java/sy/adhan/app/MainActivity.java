@@ -192,7 +192,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void testNotification(String kind) {
-            Notifier.show(MainActivity.this, "prayer", "صلاة العصر", "14:13", "هذا تنبيه تجريبي — هكذا سيظهر إشعار الصلاة");
+            Notifier.show(MainActivity.this, "prayer", "asr", "صلاة العصر", "14:13", "هذا تنبيه تجريبي — هكذا سيظهر إشعار الصلاة");
         }
 
         @JavascriptInterface
