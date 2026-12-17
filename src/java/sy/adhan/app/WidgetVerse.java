@@ -9,12 +9,12 @@ public class WidgetVerse extends Widgets {
 
     /* نصوص عثمانية كما وردت من مصحف المدينة (تحقّق: api.alquran.cloud — quran-uthmani) */
     private static final String[] TEXT = {
-            "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًۭا",
-            "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+            "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا",
+            "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًۭا",
             "فَٱذْكُرُونِىٓ أَذْكُرْكُمْ وَٱشْكُرُوا۟ لِى وَلَا تَكْفُرُونِ",
-            "أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ"
+            "وَلَا تَهِنُوا۟ وَلَا تَحْزَنُوا۟ وَأَنتُمُ ٱلْأَعْلَوْنَ إِن كُنتُم مُّؤْمِنِينَ"
     };
-    private static final String[] REF = {"الشرح ٦", "الشرح ٥", "البقرة ١٥٢", "الرعد ٢٨"};
+    private static final String[] REF = {"الشرح ٥", "الشرح ٦", "البقرة ١٥٢", "آل عمران ١٣٩"};
 
     protected void bind(Context c, RemoteViews v, WidgetData d) {
         int doy = Calendar.getInstance().get(Calendar.DAY_OF_YEAR);

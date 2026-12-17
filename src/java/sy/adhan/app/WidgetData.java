@@ -9,7 +9,7 @@ import org.json.JSONObject;
 public class WidgetData {
 
     public String city = "";
-    public String hDay = "", hMonth = "", gDate = "";
+    public String hDay = "", hMonth = "", gDate = "", gMonth = "";
     public String[] names = new String[]{"الفجر", "الظهر", "العصر", "المغرب", "العشاء"};
     public String[] keys = new String[]{"fajr", "dhuhr", "asr", "maghrib", "isha"};
     public String[] times = new String[]{"--:--", "--:--", "--:--", "--:--", "--:--"};
@@ -29,6 +29,7 @@ public class WidgetData {
             d.hDay = meta.optString("hDay", "");
             d.hMonth = meta.optString("hMonth", "");
             d.gDate = meta.optString("gDate", "");
+            d.gMonth = meta.optString("gMonth", "");
             JSONObject t = meta.optJSONObject("times");
             if (t != null) {
                 for (int i = 0; i < d.keys.length; i++) {

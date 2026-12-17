@@ -28,7 +28,7 @@
         android:textSize="13sp"
         android:fontFamily="@font/notokufi_bold"
         android:textColor="#EDF1F6"
-        android:text="إِنَّ مَعَ ٱلْعُسْرِ يُسْرًۭا" />
+        android:text="فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا" />
 
     <TextView
         android:id="@+id/w_ref"
@@ -36,7 +36,7 @@
         android:layout_height="wrap_content"
         android:textSize="9sp"
         android:textColor="#D9C08C"
-        android:text="الشرح ٦" />
+        android:text="الشرح ٥" />
 
     <ImageView
         android:layout_width="72dp"

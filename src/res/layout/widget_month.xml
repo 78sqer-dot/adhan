@@ -9,10 +9,22 @@
 
     <TextView
         android:id="@+id/w_month"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
+        android:gravity="center"
         android:textSize="11sp"
+        android:maxLines="1"
+        android:fontFamily="@font/notokufi_bold"
+        android:textColor="#EDF1F6"
+        android:text="كانون الأول ٢٠٢٦" />
+
+    <TextView
+        android:id="@+id/w_hmonth"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginBottom="4dp"
+        android:textSize="9sp"
         android:maxLines="1"
         android:fontFamily="@font/notokufi_bold"
         android:textColor="#D9C08C"

@@ -343,6 +343,7 @@
           hDay: hs[0] || '',
           hMonth: ((hs[1] || '') + ' ' + (hs[2] || '')).trim(),
           gDate: nowD.getDate() + ' ' + monthName(nowD.getMonth() + 1),
+          gMonth: monthName(nowD.getMonth() + 1) + ' ' + nowD.getFullYear(),
           times: {
             fajr: hhmm(today.fajr), dhuhr: hhmm(today.dhuhr), asr: hhmm(today.asr),
             maghrib: hhmm(today.maghrib), isha: hhmm(today.isha)

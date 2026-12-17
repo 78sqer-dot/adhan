@@ -33,7 +33,8 @@ public class WidgetMonth extends Widgets {
         cal.set(Calendar.DAY_OF_MONTH, 1);
         int firstCol = cal.get(Calendar.DAY_OF_WEEK) - 1; /* الأحد = 0 */
         int col0 = (firstCol + 1) % 7;                     /* نبدأ بالأحد */
-        v.setTextViewText(R.id.w_month, d.hMonth.length() == 0 ? d.gDate : d.hMonth);
+        v.setTextViewText(R.id.w_month, d.gMonth.length() == 0 ? d.gDate : d.gMonth);
+        v.setTextViewText(R.id.w_hmonth, d.hMonth);
         int day = 1;
         for (int i = 0; i < 42; i++) {
             int row = i / 7, col = i % 7;

@@ -12,7 +12,7 @@
         android:id="@+id/w_city"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="9sp"
+        android:textSize="8.5sp"
         android:textColor="#8A93A0"
         android:text="بيروت" />
 
@@ -33,8 +33,8 @@
             android:background="@drawable/widget_pill"
             android:paddingTop="5dp"
             android:paddingBottom="5dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="الفجر" />
-            <TextView android:id="@+id/p_fajr_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="05:08" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="8.5sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="الفجر" />
+            <TextView android:id="@+id/p_fajr_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="05:08" />
         </LinearLayout>
 
         <LinearLayout
@@ -48,8 +48,8 @@
             android:background="@drawable/widget_pill"
             android:paddingTop="5dp"
             android:paddingBottom="5dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="الظهر" />
-            <TextView android:id="@+id/p_dhuhr_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="11:34" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="8.5sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="الظهر" />
+            <TextView android:id="@+id/p_dhuhr_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="11:34" />
         </LinearLayout>
 
         <LinearLayout
@@ -63,8 +63,8 @@
             android:background="@drawable/widget_pill"
             android:paddingTop="5dp"
             android:paddingBottom="5dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="العصر" />
-            <TextView android:id="@+id/p_asr_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="14:13" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="8.5sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="العصر" />
+            <TextView android:id="@+id/p_asr_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="14:13" />
         </LinearLayout>
 
         <LinearLayout
@@ -78,8 +78,8 @@
             android:background="@drawable/widget_pill"
             android:paddingTop="5dp"
             android:paddingBottom="5dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="المغرب" />
-            <TextView android:id="@+id/p_maghrib_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="16:31" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="8.5sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="المغرب" />
+            <TextView android:id="@+id/p_maghrib_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="16:31" />
         </LinearLayout>
 
         <LinearLayout
@@ -93,8 +93,8 @@
             android:background="@drawable/widget_pill"
             android:paddingTop="5dp"
             android:paddingBottom="5dp">
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="9sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="العشاء" />
-            <TextView android:id="@+id/p_isha_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="17:56" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="8.5sp" android:textColor="#8A93A0" android:fontFamily="@font/notokufi_bold" android:text="العشاء" />
+            <TextView android:id="@+id/p_isha_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:fontFamily="@font/playfairnum" android:fontFeatureSettings="'lnum' 1" android:textColor="#EDF1F6" android:text="17:56" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
