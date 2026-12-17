@@ -26,6 +26,7 @@ window.EN = {
   'العشاء': 'Isha',
   'الشروق': 'Sunrise',
   'الإمساك': 'Imsak',
+  'تنبيه الإمساك': 'Imsak alert',
   'الإفطار': 'Iftar',
   'الصيام والشروق': 'Fasting & sunrise',
   'القادمة': 'Next',

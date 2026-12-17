@@ -309,7 +309,7 @@ input[type=number]{width:70px;text-align:center}
 .cal-nav b{font-size:13px;font-weight:500}
 
 /* ---------- أرقام ---------- */
-.p-time,.mini-v,.cal-d,.hijri,.hero-foot,.counter b{font-family:var(--num),"Kufi",sans-serif;font-variant-numeric:tabular-nums}
+.p-time,.mini-v,.cal-d,.hijri,.hero-foot,.counter b,.q-deg{font-family:var(--num),"Kufi",sans-serif;font-variant-numeric:lining-nums tabular-nums}
 
 /* ---------- رسالة قصيرة ---------- */
 .snack{

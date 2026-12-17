@@ -26,6 +26,7 @@
     asr: 'standard',
     adjust: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
     preMinutes: 10,
+    imsakOn: true,          /* تنبيه الإمساك — إذا مفعّل بيلغي تنبيه الفجر المسبق */
     sound: 'app',
     notify: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
     dhikrOn: true,
@@ -286,6 +287,7 @@
   /* ---------- جدول التنبيهات للطبقة الأصلية ---------- */
   function scheduleNative() {
     var __hasBridge = !!(bridge && bridge.setSchedule);
+    var imsakOn = state.imsakOn !== false;
     var out = [];
     var lp = localNowParts(city.tz);
     for (var k = 0; k < 7; k++) {
@@ -295,11 +297,12 @@
       PRAYERS.forEach(function (p) {
         if (state.notify[p.key] === false) return;
         out.push({ at: toDate(y, m, d, dayT[p.key]).getTime(), kind: 'prayer', key: p.key, name: p.name, time: hhmm(dayT[p.key]) });
-        if (state.preMinutes > 0) {
+        /* الفجر: إذا الإمساك مفعّل، منبّه الإمساك هو يلي بيسبق الفجر — فما في تنبيه مسبق تاني */
+        if (state.preMinutes > 0 && !(p.key === 'fajr' && imsakOn)) {
           out.push({ at: toDate(y, m, d, dayT[p.key]).getTime() - state.preMinutes * 60000, kind: 'pre', key: p.key, name: p.name, time: hhmm(dayT[p.key]) });
         }
       });
-      out.push({ at: toDate(y, m, d, dayT.imsak).getTime(), kind: 'imsak', name: 'الإمساك', time: hhmm(dayT.imsak) });
+      if (imsakOn) out.push({ at: toDate(y, m, d, dayT.imsak).getTime(), kind: 'imsak', name: 'الإمساك', time: hhmm(dayT.imsak) });
       out.push({ at: toDate(y, m, d, dayT.iftar).getTime(), kind: 'iftar', name: 'الإفطار', time: hhmm(dayT.iftar) });
     }
     if (state.dhikrOn) {
@@ -317,6 +320,15 @@
         }
       }
     }
+    /* إشعارين بنفس الدقيقة = خلل: منخلّي الأهم بس */
+    var __rank = { prayer: 0, imsak: 1, iftar: 1, pre: 2, dhikr: 3 };
+    var __byMin = {};
+    out.forEach(function (e) {
+      var k = Math.floor(e.at / 60000);
+      var cur = __byMin[k];
+      if (!cur || (__rank[e.kind] != null ? __rank[e.kind] : 9) < (__rank[cur.kind] != null ? __rank[cur.kind] : 9)) __byMin[k] = e;
+    });
+    out = Object.keys(__byMin).map(function (k) { return __byMin[k]; });
     out = out.filter(function (e) { return e.at > Date.now() + 5000; }).sort(function (a, b) { return a.at - b.at; });
     window.__lastSchedule = out.slice(0, 400);
     if (!__hasBridge) return;
@@ -484,7 +496,8 @@
     });
     b.appendChild(group('تعديل يدوي بالدقائق', adjRows));
     b.appendChild(group('التنبيهات', [
-      numRow('تنبيه قبل الأذان (دقيقة)', state.preMinutes, function (v) { state.preMinutes = Math.max(0, Math.min(60, v)); save(); }),
+      numRow('تنبيه قبل الأذان (دقيقة)', state.preMinutes, function (v) { state.preMinutes = Math.max(0, Math.min(60, v)); save(); render(); }),
+      toggleRow('تنبيه الإمساك', state.imsakOn !== false, function (v) { state.imsakOn = v; save(); render(); }),
       toggleRow('إشعار الصلوات', state.notify.fajr !== false, function (v) {
         PRAYERS.forEach(function (p) { state.notify[p.key] = v; }); save();
       }),
