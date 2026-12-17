@@ -39,15 +39,17 @@ public abstract class Widgets extends AppWidgetProvider {
         }
     }
 
-    /** شكل الأرقام: لاتيني أو عربي-هندي. */
+    /** شكل الأرقام: لاتيني أو عربي-هندي — بالاتجاهين حتى لو النص جاي بأرقام عربية. */
     static String num(String s, org.json.JSONObject cfg) {
         if (s == null) return "";
-        if (!"arabic".equals(cfg.optString("digits", "latin"))) return s;
+        boolean ar = "arabic".equals(cfg.optString("digits", "latin"));
         char[] d = {'٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'};
         StringBuilder b = new StringBuilder(s.length());
         for (int i = 0; i < s.length(); i++) {
             char ch = s.charAt(i);
-            b.append(ch >= '0' && ch <= '9' ? d[ch - '0'] : ch);
+            if (ch >= '0' && ch <= '9') b.append(ar ? d[ch - '0'] : ch);
+            else if (ch >= '٠' && ch <= '٩') b.append(ar ? ch : (char) ('0' + (ch - '٠')));
+            else b.append(ch);
         }
         return b.toString();
     }

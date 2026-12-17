@@ -51,6 +51,12 @@ def gravity(v):
 
 def bg_css(ref, radius=24):
     if not ref: return ''
+    if 'widget_bg_clear' in ref:
+        return ('background:linear-gradient(0deg,rgba(0,0,0,.65),rgba(0,0,0,.52) 50%%,rgba(0,0,0,.42));'
+                'border:1px solid rgba(255,255,255,.20);border-radius:%dpx;' % radius)
+    if 'widget_bg_gold' in ref:
+        return ('background:linear-gradient(160deg,rgba(58,46,23,.97),rgba(18,16,11,.98));'
+                'border:1px solid rgba(217,192,140,.55);border-radius:%dpx;' % radius)
     if ref == '@drawable/widget_bg' or 'widget_bg' in ref:
         return ('background:linear-gradient(160deg,rgba(30,32,36,.92),rgba(12,13,15,.96));'
                 'border:1px solid rgba(255,255,255,.13);border-radius:%dpx;' % radius)
@@ -194,10 +200,14 @@ def build_variant(layout_path, out_dir, w_dp, h_dp, overrides):
     root = tree.getroot()
     if overrides.get('background'):
         root.set(A+'background', overrides['background'])
+    texts = overrides.get('texts') or {}
     for el in root.iter():
         if el.tag == 'TextView':
             if overrides.get('color'):
                 el.set(A+'textColor', overrides['color'])
+            eid = (el.attrib.get(A+'id') or '').split('/')[-1]
+            if eid and eid in texts:
+                el.set(A+'text', texts[eid])
             txt = el.attrib.get(A+'text')
             if txt and overrides.get('digits') == 'arabic':
                 el.set(A+'text', ''.join('٠١٢٣٤٥٦٧٨٩'[int(ch)] if ch.isdigit() else ch for ch in txt))
@@ -210,9 +220,9 @@ def build_variant(layout_path, out_dir, w_dp, h_dp, overrides):
 @font-face{font-family:'NotoKufiArabic-Bold';src:url('file:///workspace/adhan/web/fonts/NotoKufiArabic-Bold.ttf')}
 @font-face{font-family:'Rubik';src:url('file:///workspace/adhan/web/fonts/Rubik.ttf')}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{overflow:hidden}body{background:#0a0b0d;display:flex;align-items:stretch;height:%(h)dpx;width:%(w)dpx;font-family:'Rubik',sans-serif;direction:rtl}
+html,body{overflow:hidden}body{background:%(wall)s;display:flex;align-items:stretch;height:%(h)dpx;width:%(w)dpx;font-family:'Rubik',sans-serif;direction:rtl}
 .v{overflow:hidden;min-width:0}
-</style></head><body>%(body)s</body></html>""" % {'w': w_dp, 'h': h_dp, 'body': body}
+</style></head><body>%(body)s</body></html>""" % {'w': w_dp, 'h': h_dp, 'body': body, 'wall': overrides.get('wall') or '#0a0b0d'}
     name = os.path.basename(layout_path).replace('.xml','') + (overrides.get('suffix') or '')
     p2 = os.path.join(out_dir, name + '.html')
     open(p2, 'w').write(html)

@@ -24,7 +24,7 @@ public class WidgetConfig extends Activity {
     private static final String[] INK_KEYS = {"#EDF1F6", "#FFFFFF", "#D9C08C", "#8A93A0"};
     private static final String[] INK_LABELS = {"فضي", "أبيض", "ذهبي", "رمادي"};
     private static final String[] DIG_KEYS = {"latin", "arabic"};
-    private static final String[] DIG_LABELS = {"١٢٣ لاتيني", "١٢٣ عربي"};
+    private static final String[] DIG_LABELS = {"123 لاتيني", "١٢٣ عربي"};
 
     @Override
     protected void onCreate(Bundle b) {
