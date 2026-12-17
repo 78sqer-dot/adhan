@@ -189,6 +189,35 @@ html,body{overflow:hidden}body{background:#0a0b0d;display:flex;align-items:stret
     open(p, 'w').write(html)
     return p
 
+def build_variant(layout_path, out_dir, w_dp, h_dp, overrides):
+    tree = ET.parse(layout_path)
+    root = tree.getroot()
+    if overrides.get('background'):
+        root.set(A+'background', overrides['background'])
+    for el in root.iter():
+        if el.tag == 'TextView':
+            if overrides.get('color'):
+                el.set(A+'textColor', overrides['color'])
+            txt = el.attrib.get(A+'text')
+            if txt and overrides.get('digits') == 'arabic':
+                el.set(A+'text', ''.join('٠١٢٣٤٥٦٧٨٩'[int(ch)] if ch.isdigit() else ch for ch in txt))
+            if txt and overrides.get('verse') is not None and el.attrib.get(A+'id','').endswith('w_verse'):
+                el.set(A+'text', overrides['verse'])
+    body = render(root, set())
+    html = """<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'PlayfairNum';src:url('file:///workspace/adhan/web/fonts/PlayfairNum.ttf')}
+@font-face{font-family:'NotoKufiArabic-Bold';src:url('file:///workspace/adhan/web/fonts/NotoKufiArabic-Bold.ttf')}
+@font-face{font-family:'Rubik';src:url('file:///workspace/adhan/web/fonts/Rubik.ttf')}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow:hidden}body{background:#0a0b0d;display:flex;align-items:stretch;height:%(h)dpx;width:%(w)dpx;font-family:'Rubik',sans-serif;direction:rtl}
+.v{overflow:hidden;min-width:0}
+</style></head><body>%(body)s</body></html>""" % {'w': w_dp, 'h': h_dp, 'body': body}
+    name = os.path.basename(layout_path).replace('.xml','') + (overrides.get('suffix') or '')
+    p2 = os.path.join(out_dir, name + '.html')
+    open(p2, 'w').write(html)
+    return p2
+
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '/tmp/wpv'
     os.makedirs(out, exist_ok=True)

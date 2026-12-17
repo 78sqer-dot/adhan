@@ -26,7 +26,7 @@ public class WidgetMonth extends Widgets {
         for (int r = 0; r < 6; r++) for (int col = 0; col < 7; col++) IDS[k++] = ids[r][col];
     }
 
-    protected void bind(Context c, RemoteViews v, WidgetData d) {
+    protected void bind(Context c, RemoteViews v, WidgetData d, org.json.JSONObject cfg) {
         Calendar cal = Calendar.getInstance();
         int today = cal.get(Calendar.DAY_OF_MONTH);
         int days = cal.getActualMaximum(Calendar.DAY_OF_MONTH);
@@ -40,7 +40,7 @@ public class WidgetMonth extends Widgets {
             int row = i / 7, col = i % 7;
             boolean filled = (i >= col0) && (day <= days);
             if (filled) {
-                v.setTextViewText(IDS[i], String.valueOf(day));
+                v.setTextViewText(IDS[i], Widgets.num(String.valueOf(day), cfg));
                 v.setTextColor(IDS[i], day == today ? 0xFFD9C08C : 0xFFEDF1F6);
                 day++;
             } else {

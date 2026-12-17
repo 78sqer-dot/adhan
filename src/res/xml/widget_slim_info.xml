@@ -8,4 +8,5 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:updatePeriodMillis="0"
+    android:configure="sy.adhan.app.WidgetConfig"
     android:description="@string/app_name" />

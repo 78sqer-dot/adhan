@@ -25,7 +25,7 @@ public class WidgetRing extends Widgets {
         return bm;
     }
 
-    protected void bind(Context c, RemoteViews v, WidgetData d) {
+    protected void bind(Context c, RemoteViews v, WidgetData d, org.json.JSONObject cfg) {
         long now = System.currentTimeMillis();
         float progress = 0f;
         if (d.nextAt > d.prevAt && d.prevAt > 0) {
@@ -33,7 +33,8 @@ public class WidgetRing extends Widgets {
         }
         v.setImageViewBitmap(R.id.w_ring, ring(300, progress));
         v.setTextViewText(R.id.w_name, d.nextName);
-        v.setTextViewText(R.id.w_cd, d.countdown());
-        v.setTextViewText(R.id.w_time, d.nextTime);
+        v.setTextViewText(R.id.w_cd, Widgets.num(d.countdown(), cfg));
+        v.setTextViewText(R.id.w_time, Widgets.num(d.nextTime, cfg));
+        Widgets.ink(v, cfg, R.id.w_cd);
     }
 }

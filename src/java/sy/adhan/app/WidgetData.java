@@ -8,6 +8,15 @@ import org.json.JSONObject;
 /** بيانات مشتركة لكل الودجت: المدينة، التاريخ الهجري، ومواقيت اليوم والصلوات القادمة. */
 public class WidgetData {
 
+    /** إعدادات ودجت معيّنة (لكل appWidgetId إعداداته). */
+    public static org.json.JSONObject cfg(Context c, int id) {
+        try {
+            String raw = c.getSharedPreferences("adhan", Context.MODE_PRIVATE).getString("wcfg_" + id, "");
+            if (raw != null && raw.length() > 1) return new org.json.JSONObject(raw);
+        } catch (Exception ignored) { }
+        return new org.json.JSONObject();
+    }
+
     public String city = "";
     public String hDay = "", hMonth = "", gDate = "", gMonth = "";
     public String[] names = new String[]{"الفجر", "الظهر", "العصر", "المغرب", "العشاء"};
