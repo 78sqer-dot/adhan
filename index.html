@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أذان — تطبيق مواقيت الصلاة</title>
+<style>
+:root{--bg:#080A0D;--card:#12161D;--line:#232B36;--red:#E01F2D;--txt:#F3F5F8;--muted:#8892A0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Noto Kufi Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.9}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 6px}
+p.sub{color:var(--muted);margin:0 0 22px;font-size:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;height:56px;border-radius:16px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;font-size:17px;box-shadow:0 16px 34px -16px rgba(224,31,45,.8)}
+.meta{display:flex;gap:14px;justify-content:center;color:var(--muted);font-size:12px;margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:18px}
+h2{font-size:15px;margin:0 0 10px;color:var(--txt)}
+ol{margin:0;padding-inline-start:20px}
+li{margin:6px 0;font-size:14px;color:#D6DCE4}
+li b{color:#fff}
+.shots{display:flex;gap:10px;overflow-x:auto;margin-top:18px;padding-bottom:6px}
+.shots img{width:200px;border-radius:16px;border:1px solid var(--line)}
+.foot{color:var(--muted);font-size:12px;margin-top:22px;text-align:center}
+.tag{display:inline-block;font-size:11px;color:var(--red);background:rgba(224,31,45,.14);border:1px solid rgba(224,31,45,.28);border-radius:999px;padding:2px 10px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">أندرويد · بلا إنترنت · مجاني</span>
+  <h1>أذان</h1>
+  <p class="sub">مواقيت الصلاة الخمس لسوريا ولبنان، عدّاد للصلاة القادمة، إشعار قبل الأذان وعند الأذان، أذكار وأدعية، وذكر كل ساعة. كل شي محسوب على الجهاز.</p>
+
+  <a class="btn" href="https://github.com/78sqer-dot/adhan/releases/download/adhan-v1/adhan.apk">تحميل التطبيق (APK)</a>
+  <div class="meta"><span>الإصدار 1.0</span><span>‎354 كيلوبايت</span><span>أندرويد 7 وأحدث</span></div>
+
+  <div class="card">
+    <h2>خطوات التركيب</h2>
+    <ol>
+      <li>اضغط زر التحميل أعلاه من متصفح التلفون.</li>
+      <li>إذا ظهر تحذير، اختر <b>«تنزيل على أي حال»</b> ثم افتح الملف.</li>
+      <li>اسمح بـ<b>«تثبيت من مصدر غير معروف»</b> للمتصفح الذي حمّلت منه.</li>
+      <li>افتح التطبيق واسمح بـ<b>الإشعارات</b> و<b>الموقع</b> (الموقع اختياري — بتقدر تختار مدينتك يدوياً).</li>
+      <li>من الإعدادات ← موثوقية الإشعارات: فعّل <b>المنبّهات والتذكيرات</b> و<b>استثناء البطارية</b>. هالخطوة هي اللي بتخلّي الإشعار يوصل والتطبيق مسكّر.</li>
+      <li>للتجربة: الإعدادات ← «منبّه بعد دقيقة»، وبعدها اقفل التطبيق وانتظر الإشعار.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>شو فيه</h2>
+    <ol>
+      <li>٢٢ مدينة: محافظات سوريا الـ١٤ ومدن لبنان الرئيسية، وتحديد تلقائي بالـGPS، وبيروت الافتراضي.</li>
+      <li>عدّاد تنازلي للصلاة القادمة + تقويم شهري.</li>
+      <li>تنبيه قبل الأذان بعشر دقايق (قابل للتعديل) + إشعار عند الأذان.</li>
+      <li>نغمة التطبيق القصيرة، أو نغمة من نغمات التلفون — لكل نوع إشعار.</li>
+      <li>أذكار الصباح والمساء والنوم وبعد الصلاة وأدعية مأثورة، مع عدّاد لكل ذكر.</li>
+      <li>إشعار ذكر كل ساعة من بعد الفجر لمنتصف الليل، بنصوص متبدّلة ووضع صامت ليلاً.</li>
+      <li>القبلة والإمساك والإفطار.</li>
+    </ol>
+  </div>
+
+  <div class="shots">
+    <img src="shots/times.png" alt="شاشة المواقيت">
+    <img src="shots/adhkar.png" alt="شاشة الأذكار">
+    <img src="shots/settings.png" alt="شاشة الإعدادات">
+  </div>
+
+  <p class="foot">بلا إعلانات · بلا حساب · بلا أي طلب دفع · البيانات على جهازك فقط</p>
+</div>
+</body>
+</html>
