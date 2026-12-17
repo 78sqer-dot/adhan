@@ -11,6 +11,9 @@ import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.location.Criteria;
+import android.os.Handler;
+import android.os.Looper;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -58,7 +61,15 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        s.setGeolocationEnabled(true);
         web.setWebViewClient(new WebViewClient());
+        web.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin,
+                    android.webkit.GeolocationPermissions.Callback callback) {
+                callback.invoke(origin, true, false);
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "Android");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
@@ -72,7 +83,7 @@ public class MainActivity extends Activity {
         super.onResume();
         current = this;
         if (web != null) {
-            web.evaluateJavascript("window.__onResume && window.__onResume();", null);
+            web.evaluateJavascript("window.__onResume && window.__onResume(); window.__reschedule && window.__reschedule();", null);
         }
         Scheduler.armAll(this);
     }
@@ -100,50 +111,107 @@ public class MainActivity extends Activity {
     }
 
     /* ---------- الموقع ---------- */
+    private boolean locating = false;
+    private LocationListener locListener = null;
+    private final Handler locHandler = new Handler(Looper.getMainLooper());
+    private Runnable locTimeout = null;
+
+    private boolean hasLocationPermission() {
+        return checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private Location lastKnown(LocationManager lm, long maxAgeMs) {
+        Location best = null;
+        try {
+            for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER}) {
+                Location l;
+                try { l = lm.getLastKnownLocation(p); } catch (Exception e) { l = null; }
+                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+            }
+        } catch (Exception ignored) { }
+        if (best != null && maxAgeMs > 0 && System.currentTimeMillis() - best.getTime() > maxAgeMs) return null;
+        return best;
+    }
+
+    private void stopLocating(LocationManager lm) {
+        locating = false;
+        if (locTimeout != null) { locHandler.removeCallbacks(locTimeout); locTimeout = null; }
+        if (locListener != null && lm != null) {
+            try { lm.removeUpdates(locListener); } catch (Exception ignored) { }
+        }
+        locListener = null;
+    }
+
     private void locate() {
-        if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
-                && checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+        if (!hasLocationPermission()) {
             requestPermissions(new String[]{
                     android.Manifest.permission.ACCESS_FINE_LOCATION,
                     android.Manifest.permission.ACCESS_COARSE_LOCATION}, 102);
             return;
         }
         final LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-        Location best = null;
-        try {
-            for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER}) {
-                Location l = lm.getLastKnownLocation(p);
-                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
-            }
-        } catch (Exception ignored) { }
-        if (best != null && System.currentTimeMillis() - best.getTime() < 30L * 60L * 1000L) {
-            sendLocation(best);
+        if (lm == null) { locationFailed("خدمة الموقع غير متاحة"); return; }
+
+        boolean gpsOn = false, netOn = false;
+        try { gpsOn = lm.isProviderEnabled(LocationManager.GPS_PROVIDER); } catch (Exception ignored) { }
+        try { netOn = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER); } catch (Exception ignored) { }
+        if (!gpsOn && !netOn) {
+            locationFailed("خدمة الموقع مقفلة بالتلفون — افتحها أو اختَر المدينة يدوياً");
             return;
         }
+
+        // آخر موقع معروف (خلال ساعتين) يغني عن الانتظار
+        Location cached = lastKnown(lm, 2L * 60L * 60L * 1000L);
+        if (cached != null) { sendLocation(cached); return; }
+
+        stopLocating(lm);
+        locating = true;
+        toast("جاري تحديد الموقع…");
+
+        locListener = new LocationListener() {
+            public void onLocationChanged(Location l) {
+                if (l != null && locating) { stopLocating(lm); sendLocation(l); }
+            }
+            public void onStatusChanged(String p, int st, Bundle b) { }
+            public void onProviderEnabled(String p) { }
+            public void onProviderDisabled(String p) { }
+        };
         try {
-            final LocationListener[] holder = new LocationListener[1];
-            holder[0] = new LocationListener() {
-                public void onLocationChanged(Location l) {
-                    try { lm.removeUpdates(holder[0]); } catch (Exception ignored) { }
-                    sendLocation(l);
-                }
-                public void onStatusChanged(String p, int st, Bundle b) { }
-                public void onProviderEnabled(String p) { }
-                public void onProviderDisabled(String p) { }
-            };
-            lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 0, 0, holder[0], getMainLooper());
-            lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 0, 0, holder[0], getMainLooper());
-            toast("جاري تحديد الموقع…");
-        } catch (Exception e) {
-            toast("تعذّر تحديد الموقع — اختَر المدينة يدوياً");
-        }
+            if (gpsOn) lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, locListener, getMainLooper());
+            if (netOn) lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000L, 0f, locListener, getMainLooper());
+        } catch (Exception ignored) { }
+
+        // مهلة: بعد 20 ثانية نجرّب أي موقع معروف قديم، وإلا نعلن الفشل بوضوح
+        locTimeout = new Runnable() {
+            public void run() {
+                if (!locating) return;
+                Location stale = lastKnown(lm, 0);
+                stopLocating(lm);
+                if (stale != null) sendLocation(stale);
+                else locationFailed("تعذّر تحديد الموقع — اختَر المدينة يدوياً");
+            }
+        };
+        locHandler.postDelayed(locTimeout, 20000L);
     }
 
     private void sendLocation(Location l) {
-        final String js = "window.__setLocation(" + l.getLatitude() + "," + l.getLongitude() + ")";
+        final String js = "window.__setLocation && window.__setLocation(" + l.getLatitude() + "," + l.getLongitude() + ")";
         runOnUiThread(new Runnable() {
             public void run() { if (web != null) web.evaluateJavascript(js, null); }
         });
+    }
+
+    private void locationFailed(String msg) {
+        toast(msg);
+        final String js = "window.__locationFailed && window.__locationFailed(" + quote(msg) + ")";
+        runOnUiThread(new Runnable() {
+            public void run() { if (web != null) web.evaluateJavascript(js, null); }
+        });
+    }
+
+    private static String quote(String s) {
+        return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 
     /* ---------- الجسر بين الواجهة والنظام ---------- */

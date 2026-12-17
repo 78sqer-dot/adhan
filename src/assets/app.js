@@ -29,9 +29,9 @@
     sound: 'app',
     notify: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true },
     dhikrOn: true,
-    dhikrStart: 'fajr',
-    dhikrEnd: 24,
-    dhikrQuiet: true,
+    dhikrEvery: 1,          /* كل كم ساعة يطلع التذكير */
+    dhikrFrom: 'fajr',      /* من ساعة (أو بعد الفجر) */
+    dhikrTo: 24,            /* لساعة */
     lang: 'ar',
     numFont: 'rubik'
   };
@@ -78,9 +78,11 @@
   function dayTimes(y, m, d) {
     var probe = new Date(Date.UTC(y, m - 1, d, 12));
     var tz = tzOffset(city.tz, probe);
+    var lat = city.lat, lng = city.lng;
+    if (state.gps && typeof state.gps.lat === 'number') { lat = state.gps.lat; lng = state.gps.lng; }
     return AdhanCalc.compute({
       date: { y: y, m: m, d: d },
-      lat: city.lat, lng: city.lng, tz: tz,
+      lat: lat, lng: lng, tz: tz,
       method: state.method, asr: state.asr,
       imsakMinutes: 10, adjust: state.adjust
     });
@@ -180,7 +182,7 @@
 
   function render() {
     var st = currentAndNext();
-    $('#cityName').textContent = t(city.name);
+    $('#cityName').textContent = t(city.name) + (state.gps ? ' · ' + t('موقعي') : '');
     $('#hijri').textContent = hijri(st.now);
     $('#nextName').textContent = st.next.name;
     $('#nextTime').textContent = hhmm(st.next.time);
@@ -223,15 +225,30 @@
     var total = Math.floor(ms / 1000);
     var h = Math.floor(total / 3600), mi = Math.floor((total % 3600) / 60), s = total % 60;
     var label = h > 0 ? (h + ':' + pad(mi)) : (mi + ':' + pad(s));
-    if (h === 0 && mi === 0) label = s + ' ث';
-    var rn = document.getElementById('ringNum'); if (rn) rn.textContent = label;
-    var span = st.prev ? (st.next.date.getTime() - st.prev.date.getTime()) : 3 * 3600 * 1000;
-    var done = st.prev ? (st.now.getTime() - st.prev.date.getTime()) : 0;
-    var frac = Math.max(0, Math.min(1, done / span));
-    var pv = document.getElementById('pctVal');
-    if (pv) pv.textContent = Math.round(frac * 100) + '%';
+    var cd = document.getElementById('cdVal'); if (cd) cd.textContent = label;
   }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function hourLabel(h) {
+    if (window.__lang === 'en') {
+      if (h === 24) return '12 AM';
+      var ampm = h < 12 ? 'AM' : 'PM', h12 = h % 12; if (h12 === 0) h12 = 12;
+      return h12 + ' ' + ampm;
+    }
+    if (h === 24) return '١٢ منتصف الليل';
+    var ar = ['١٢', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠', '١١', '١٢', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '١٠', '١١', '١٢'];
+    return ar[h] + (h < 12 ? ' صباحاً' : h < 24 ? ' مساءً' : '');
+  }
+
+  /* رسالة قصيرة أسفل الشاشة */
+  var snackTimer = null;
+  function snack(msg) {
+    var d = document.getElementById('snack');
+    if (!d) { d = document.createElement('div'); d.id = 'snack'; d.className = 'snack'; document.body.appendChild(d); }
+    d.textContent = msg;
+    d.classList.add('on');
+    clearTimeout(snackTimer);
+    snackTimer = setTimeout(function () { d.classList.remove('on'); }, 2800);
+  }
 
   /* ---------- جدول التنبيهات للطبقة الأصلية ---------- */
   function scheduleNative() {
@@ -253,15 +270,16 @@
       out.push({ at: toDate(y, m, d, dayT.iftar).getTime(), kind: 'iftar', name: 'الإفطار', time: hhmm(dayT.iftar) });
     }
     if (state.dhikrOn) {
-      var startH = state.dhikrStart === 'fajr' ? dayTimes(lp.y, lp.m, lp.d).fajr : (state.dhikrStart || 8);
+      var every = Math.max(1, Math.min(12, Number(state.dhikrEvery) || 1));
+      var toH = Number(state.dhikrTo);
+      if (!(toH > 0)) toH = 24;
       for (var k2 = 0; k2 < 7; k2++) {
         var dt2 = new Date(Date.UTC(lp.y, lp.m - 1, lp.d + k2, 12));
         var y2 = dt2.getUTCFullYear(), m2 = dt2.getUTCMonth() + 1, d2 = dt2.getUTCDate();
-        var fajrH = dayTimes(y2, m2, d2).fajr;
-        var from = Math.ceil(startH) === startH ? startH : Math.ceil(startH);
-        for (var hr = from; hr < state.dhikrEnd; hr++) {
-          if (state.dhikrQuiet && (hr < 6 || hr >= 23)) continue;
-          var text = DHIKR_POOL[(hr + k2 * 3) % DHIKR_POOL.length];
+        var fromH = state.dhikrFrom === 'fajr' ? Math.ceil(dayTimes(y2, m2, d2).fajr) : Number(state.dhikrFrom);
+        if (!(fromH >= 0)) fromH = 0;
+        for (var hr = fromH; hr < toH; hr += every) {
+          var text = DHIKR_POOL[((hr + k2 * 3) | 0) % DHIKR_POOL.length];
           out.push({ at: toDate(y2, m2, d2, hr).getTime(), kind: 'dhikr', name: 'ذكر', text: text });
         }
       }
@@ -364,7 +382,7 @@
     ]));
     b.appendChild(group('الموقع', [
       row('المدينة', t(city.name) + ' — ' + t(city.country), function () { openCities(); }),
-      row('تحديد بالـGPS', bridge ? 'استخدم موقعي الحالي' : 'متاح في التطبيق', function () {
+      row('تحديد بالـGPS', bridge ? (state.gps ? (Math.abs(state.gps.lat).toFixed(3) + ' / ' + Math.abs(state.gps.lng).toFixed(3)) : 'استخدم موقعي الحالي') : 'متاح في التطبيق', function () {
         if (bridge && bridge.requestLocation) bridge.requestLocation();
       })
     ]));
@@ -386,12 +404,34 @@
       row('إشعار فوري', 'اختبار شكل الإشعار والنغمة', function () { if (bridge && bridge.testNotification) bridge.testNotification('prayer'); }),
       row('منبّه بعد دقيقة', 'اختبار المسار الكامل: منبّه ← إشعار والتطبيق مسكّر', function () { if (bridge && bridge.testAlarm) bridge.testAlarm(60); })
     ]));
-    b.appendChild(group('إشعارات الذكر', [
+    var dhikrRows = [
       toggleRow('تشغيل إشعارات الذكر', !!state.dhikrOn, function (v) { state.dhikrOn = v; save(); }),
-      selectRow('تبدأ من', [{ k: 'fajr', label: 'بعد الفجر' }, { k: 8, label: 'الساعة ٨' }, { k: 10, label: 'الساعة ١٠' }], state.dhikrStart, function (v) { state.dhikrStart = v; save(); }),
-      selectRow('تنتهي عند', [{ k: 20, label: '٨ مساءً' }, { k: 22, label: '١٠ مساءً' }, { k: 24, label: 'منتصف الليل' }], state.dhikrEnd, function (v) { state.dhikrEnd = +v; save(); }),
-      toggleRow('صامت ليلاً', !!state.dhikrQuiet, function (v) { state.dhikrQuiet = v; save(); })
-    ]));
+      selectRow('كل كم ساعة', [
+        { k: '1', label: 'كل ساعة' }, { k: '2', label: 'كل ساعتين' }, { k: '3', label: 'كل ٣ ساعات' },
+        { k: '4', label: 'كل ٤ ساعات' }, { k: 'custom', label: 'مخصص' }
+      ], String(state.dhikrEvery) === '1' || String(state.dhikrEvery) === '2' || String(state.dhikrEvery) === '3' || String(state.dhikrEvery) === '4' ? String(state.dhikrEvery) : 'custom', function (v) {
+        if (v === 'custom') { state.dhikrEvery = Math.max(1, Math.min(12, Number(state.dhikrEvery) || 5)); save(); renderSettings(); }
+        else { state.dhikrEvery = Number(v); save(); renderSettings(); }
+      })
+    ];
+    var isCustom = ['1', '2', '3', '4'].indexOf(String(state.dhikrEvery)) < 0;
+    if (isCustom) {
+      dhikrRows.push(numRow('مخصص (ساعات)', state.dhikrEvery, function (v) {
+        state.dhikrEvery = Math.max(1, Math.min(12, v || 1)); save(); renderSettings();
+      }));
+    }
+    var hourOpts = [{ k: 'fajr', label: 'بعد الفجر' }];
+    for (var hh = 0; hh <= 24; hh++) hourOpts.push({ k: String(hh), label: hourLabel(hh) });
+    var toOpts = [];
+    for (var hh2 = 1; hh2 <= 24; hh2++) toOpts.push({ k: String(hh2), label: hourLabel(hh2) });
+    dhikrRows.push(selectRow('من ساعة', hourOpts, String(state.dhikrFrom), function (v) {
+      state.dhikrFrom = v === 'fajr' ? 'fajr' : Number(v); save(); renderSettings();
+    }));
+    dhikrRows.push(selectRow('إلى ساعة', toOpts, String(state.dhikrTo), function (v) { state.dhikrTo = Number(v); save(); renderSettings(); }));
+    b.appendChild(group('إشعارات الذكر', dhikrRows));
+    b.appendChild(group('إشعارات الصلوات', PRAYERS.map(function (p) {
+      return toggleRow(t(p.name), state.notify[p.key] !== false, function (v) { state.notify[p.key] = v; save(); });
+    })));
     if (bridge) {
       b.appendChild(group('موثوقية الإشعارات', [
         row('إذن الإشعارات', 'مطلوب', function () { bridge.requestNotificationPermission(); }),
@@ -477,7 +517,7 @@
         var b = document.createElement('button');
         b.className = 'city-item' + (c.id === state.cityId ? ' on' : '');
         b.innerHTML = t(c.name) + '<small>' + t(c.country) + '</small>';
-        b.onclick = function () { state.cityId = c.id; city = c; save(); render(); document.querySelectorAll('.sheet').forEach(function (s) { s.remove(); }); };
+        b.onclick = function () { state.cityId = c.id; state.gps = null; city = c; save(); render(); document.querySelectorAll('.sheet').forEach(function (s) { s.remove(); }); };
         g.appendChild(b);
       });
       body.appendChild(g);
@@ -576,9 +616,19 @@
       var d = Math.pow(c.lat - lat, 2) + Math.pow(c.lng - lng, 2);
       if (d < bestD) { bestD = d; best = c; }
     });
-    if (best) { state.cityId = best.id; city = best; save(); render(); }
+    if (best) {
+      state.cityId = best.id;
+      state.gps = { lat: lat, lng: lng };
+      city = best; save(); render();
+      snack(t('تم تحديد موقعك') + ' — ' + t(best.name));
+    }
+  };
+  window.__locationFailed = function (msg) {
+    snack(msg || t('تعذّر تحديد الموقع — اختَر المدينة يدوياً'));
+    openCities();
   };
   window.__onDhikrTap = function () { /* placeholder */ };
+  window.__reschedule = function () { try { scheduleNative(); } catch (e) { } };
 
   render();
   var hash = (location.hash || '').replace('#', '');

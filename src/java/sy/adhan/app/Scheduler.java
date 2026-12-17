@@ -12,7 +12,7 @@ import org.json.JSONObject;
 
 public class Scheduler {
 
-    private static final int MAX_ALARMS = 260;
+    private static final int MAX_ALARMS = 500;
 
     public static void store(Context c, String json) {
         SharedPreferences p = c.getSharedPreferences("adhan", Context.MODE_PRIVATE);
