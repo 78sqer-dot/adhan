@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0A0C10">
+<meta name="theme-color" content="#000000">
 <title>أذان — مواقيت الصلاة</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+<div class="bg" aria-hidden="true"></div>
+
 <div class="splash" id="splash">
   <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27.5 20.4a8.6 8.6 0 1 1-9.1-11.2 7.2 7.2 0 1 0 9.1 11.2z" fill="currentColor"/><circle cx="28.6" cy="11.2" r="1.9" fill="currentColor"/></svg>
   <b data-i18n="أذان">أذان</b><i></i>
 </div>
+
 <div class="app">
 
   <header class="top">
@@ -23,54 +26,47 @@
       <span class="brand-name" data-i18n="أذان">أذان</span>
     </div>
     <div class="top-actions">
-    <button class="icon-btn" id="gearBtn" aria-label="الإعدادات">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19.3 13.5a7.7 7.7 0 0 0 0-3l1.9-1.4-1.9-3.3-2.2.9a7.6 7.6 0 0 0-2.6-1.5L14.1 2h-3.8l-.4 3.2a7.6 7.6 0 0 0-2.6 1.5l-2.2-.9-1.9 3.3 1.9 1.4a7.7 7.7 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.2-.9a7.6 7.6 0 0 0 2.6 1.5l.4 3.2h3.8l.4-3.2a7.6 7.6 0 0 0 2.6-1.5l2.2.9 1.9-3.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-    </button>
-    <button class="city-chip" id="cityChip">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6c-3.6 0-6.5 2.9-6.5 6.5 0 4.8 6.5 12.3 6.5 12.3s6.5-7.5 6.5-12.3c0-3.6-2.9-6.5-6.5-6.5zm0 9a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
-      <span id="cityName">بيروت</span>
-    </button>
+      <button class="icon-btn" id="gearBtn" aria-label="الإعدادات">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19.3 13.5a7.7 7.7 0 0 0 0-3l1.9-1.4-1.9-3.3-2.2.9a7.6 7.6 0 0 0-2.6-1.5L14.1 2h-3.8l-.4 3.2a7.6 7.6 0 0 0-2.6 1.5l-2.2-.9-1.9 3.3 1.9 1.4a7.7 7.7 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.2-.9a7.6 7.6 0 0 0 2.6 1.5l.4 3.2h3.8l.4-3.2a7.6 7.6 0 0 0 2.6-1.5l2.2.9 1.9-3.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="city-chip" id="cityChip">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6c-3.6 0-6.5 2.9-6.5 6.5 0 4.8 6.5 12.3 6.5 12.3s6.5-7.5 6.5-12.3c0-3.6-2.9-6.5-6.5-6.5zm0 9a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
+        <span id="cityName">بيروت</span>
+      </button>
     </div>
   </header>
 
   <main class="screen" id="screen-times">
 
-    <section class="hero dial-card">
-      <div class="hero-head">
+    <section class="hero">
+      <div class="hero-top">
         <span class="eyebrow" data-i18n="الصلاة القادمة">الصلاة القادمة</span>
         <span class="hijri" id="hijri">8 رجب 1448</span>
       </div>
-
-      <div class="dial">
-        <svg viewBox="0 0 300 300" aria-hidden="true">
-          <circle class="dial-ticks" cx="150" cy="150" r="139"/>
-          <g id="segments"></g>
-        </svg>
-        <div class="dial-center">
-          <span class="dc-name" id="nextName">العصر</span>
-          <span class="dc-time" id="nextTime">14:13</span>
-        </div>
-        <div class="dial-pill" id="cdPill"><b id="cdVal">2:30</b></div>
-      </div>
-
+      <div class="hero-name" id="nextName">العصر</div>
+      <div class="count" id="cdVal">2:02</div>
       <div class="hero-foot">
-        <span id="nextDate">الأذان 14:13</span>
-        <span class="dot-sep">•</span>
+        <span id="nextDate">الأذان 16:31</span>
+        <span class="dot-sep">·</span>
         <span id="nextAt">الخميس</span>
       </div>
     </section>
 
-    <ul class="prayers" id="prayers"></ul>
-
-    <section class="section">
-      <p class="section-label" data-i18n="الصيام والشروق">الصيام والشروق</p>
-      <div class="mini">
-      <div class="mini-cell"><span class="mini-k" data-i18n="الإمساك">الإمساك</span><b class="mini-v" id="imsak">04:57</b></div>
-      <div class="mini-cell"><span class="mini-k" data-i18n="الشروق">الشروق</span><b class="mini-v" id="sunrise">06:37</b></div>
-      <div class="mini-cell"><span class="mini-k" data-i18n="الإفطار">الإفطار</span><b class="mini-v" id="iftar">16:31</b></div>
+    <section class="glass glass--gold card-times">
+      <div class="card-head">
+        <span data-i18n="المواقيت">المواقيت</span>
       </div>
+      <ul class="prayers" id="prayers"></ul>
     </section>
 
+    <section class="glass glass--rose card-mini">
+      <p class="section-label" data-i18n="الصيام والشروق">الصيام والشروق</p>
+      <div class="mini">
+        <div class="mini-cell"><span class="mini-k" data-i18n="الإمساك">الإمساك</span><b class="mini-v" id="imsak">04:57</b></div>
+        <div class="mini-cell"><span class="mini-k" data-i18n="الشروق">الشروق</span><b class="mini-v" id="sunrise">06:37</b></div>
+        <div class="mini-cell"><span class="mini-k" data-i18n="الإفطار">الإفطار</span><b class="mini-v" id="iftar">16:31</b></div>
+      </div>
+    </section>
 
   </main>
 
@@ -85,29 +81,30 @@
     <div class="set-wrap" id="settingsBody"></div>
   </main>
 
-  <div class="fab-wrap" id="fabWrap">
-    <div class="fab-menu" id="fabMenu">
-      <button class="fab-item" id="qiblaBtn" style="--a:-45deg"><span class="fab-ico"><svg viewBox="0 0 24 24"><path d="M12 2.5 3.4 21l8.6-4.3L20.6 21z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><b data-i18n="القبلة">القبلة</b></button>
-      <button class="fab-item" id="monthBtn" style="--a:0deg"><span class="fab-ico"><svg viewBox="0 0 24 24"><rect x="3.2" y="5" width="17.6" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.2 9.6h17.6M8 3.4v3.2M16 3.4v3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b data-i18n="التقويم">التقويم</b></button>
-      <button class="fab-item" id="testBtn" style="--a:45deg"><span class="fab-ico"><svg viewBox="0 0 24 24"><path d="M6 9.2V7a6 6 0 0 1 12 0v2.2c0 3.4 1.4 4.6 1.4 4.6H4.6S6 12.6 6 9.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.6 19.2a2.6 2.6 0 0 0 4.8 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b data-i18n="تجربة">تجربة</b></button>
-    </div>
-    <button class="fab" id="fabBtn" aria-label="المزيد"><span class="fab-plus"></span></button>
-  </div>
   <nav class="tabbar">
     <button class="tab active" data-tab="times">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 0 0 0-17.6zm0 3.6V12l3.4 2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span data-i18n="المواقيت">المواقيت</span>
     </button>
     <button class="tab" data-tab="adhkar">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 5.4h6.2a2.6 2.6 0 0 1 2.6 2.6v11a2 2 0 0 0-2-2H4.6zm14.8 0h-6.2a2.6 2.6 0 0 0-2.6 2.6v11a2 2 0 0 1 2-2h6.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 4.6h9.2a3.8 3.8 0 0 1 3.8 3.8v11H8.6a3.1 3.1 0 0 1-3.1-3.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.6 15.4h9.9M9 8.6h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       <span data-i18n="الأذكار">الأذكار</span>
+    </button>
+    <button class="tab" id="qiblaBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 3.4 21l8.6-4.3L20.6 21z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      <span data-i18n="القبلة">القبلة</span>
+    </button>
+    <button class="tab" id="monthBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5" width="17.6" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.2 9.6h17.6M8 3.4v3.2M16 3.4v3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span data-i18n="التقويم">التقويم</span>
     </button>
   </nav>
 
 </div>
+
 <script src="calc.js"></script>
-<script src="i18n.js"></script>
 <script src="data.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

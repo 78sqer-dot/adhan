@@ -74,6 +74,7 @@ window.EN = {
   'استثناء البطارية': 'Battery optimisation',
   'أوقف تحسين البطارية لهذا التطبيق': 'Exempt this app from battery optimisation',
   'اللغة': 'Language',
+  'اللغة والخط': 'Language & type',
   'العربية': 'العربية',
   'الإنجليزية': 'English',
   'اختر المدينة': 'Choose a city',

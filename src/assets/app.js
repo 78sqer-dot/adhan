@@ -137,6 +137,7 @@
 
   /* ---------- رسم الشاشة ---------- */
   function buildDial(st) {
+    if (!document.getElementById('segments')) return;
     var g = document.getElementById('segments');
     if (!g) return;
     var R = 118, C = 150, n = 5, gap = 7;
@@ -185,7 +186,7 @@
     $('#cityName').textContent = t(city.name) + (state.gps ? ' · ' + t('موقعي') : '');
     $('#hijri').textContent = hijri(st.now);
     $('#nextName').textContent = st.next.name;
-    $('#nextTime').textContent = hhmm(st.next.time);
+    var nt = $('#nextTime'); if (nt) nt.textContent = hhmm(st.next.time);
     var isToday = st.today.some(function (e) { return e.key === st.next.key; });
     $('#nextDate').textContent = t('الأذان') + ' ' + hhmm(st.next.time);
     $('#nextAt').textContent = (isToday ? '' : t('غداً') + ' · ') + t(WEEKDAYS[new Date(st.next.date).getDay()]);
@@ -289,18 +290,7 @@
   }
 
   /* ---------- تبويبات ---------- */
-  var fabWrap = document.getElementById('fabWrap');
-  var overlay = document.createElement('div');
-  overlay.className = 'fab-overlay';
-  document.body.appendChild(overlay);
-  function closeFab() { fabWrap.classList.remove('open'); overlay.classList.remove('on'); }
-  document.getElementById('fabBtn').onclick = function () {
-    var open = !fabWrap.classList.contains('open');
-    fabWrap.classList.toggle('open', open);
-    overlay.classList.toggle('on', open);
-    if (bridge && bridge.tap) bridge.tap();
-  };
-  overlay.onclick = closeFab;
+  function closeFab() { /* لم يعد هناك زر دائري */ }
   document.getElementById('gearBtn').onclick = function () {
     closeFab();
     $$('.tab').forEach(function (x) { x.classList.remove('active'); });
@@ -376,7 +366,7 @@
   function renderSettings() {
     var b = $('#settingsBody');
     b.innerHTML = '';
-    b.appendChild(group('اللغة', [
+    b.appendChild(group('اللغة والخط', [
       selectRow('اللغة', [{ k: 'ar', label: 'العربية' }, { k: 'en', label: 'English' }], state.lang, function (v) { state.lang = v; save(); applyLang(); }),
       selectRow('خط الأرقام', [{ k: 'rubik', label: 'Rubik' }, { k: 'alex', label: 'Alexandria' }], state.numFont, function (v) { state.numFont = v; save(); applyLang(); })
     ]));
@@ -603,12 +593,7 @@
   document.getElementById('cityChip').onclick = openCities;
   document.getElementById('monthBtn').onclick = function () { closeFab(); openMonth(); };
   document.getElementById('qiblaBtn').onclick = function () { closeFab(); openQibla(); };
-  document.getElementById('testBtn').onclick = function () {
-    closeFab();
-    if (bridge && bridge.testAlarm) bridge.testAlarm(60);
-    else if (bridge && bridge.testNotification) bridge.testNotification('prayer');
-    else alert('تجربة التنبيه متاحة داخل التطبيق.');
-  };
+
 
   window.__setLocation = function (lat, lng) {
     var best = null, bestD = 1e9;
@@ -638,7 +623,7 @@
     setTimeout(function () { var tb = document.querySelector('.tab[data-tab="' + sub + '"]'); if (tb) tb.click(); else document.getElementById('gearBtn').click(); }, 30); }
   applyLang();
   setTimeout(function () { var sp = document.getElementById('splash'); if (sp) sp.remove(); }, 1000);
-  if (hash === 'menu') { document.getElementById('fabBtn').click(); }
+
   if (hash === 'adhkar' || hash === 'settings') {
     var tb = document.querySelector('.tab[data-tab="' + hash + '"]');
     if (tb) tb.click();
