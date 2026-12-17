@@ -164,9 +164,17 @@ public class Notifier {
                 .setSmallIcon(smallIcon)
                 .setAutoCancel(true)
                 .setContentIntent(pi)
-                .setCategory(Notification.CATEGORY_REMINDER)
+                .setCategory("dhikr".equals(kind) ? Notification.CATEGORY_REMINDER : Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setShowWhen(true);
+        // يبان على الشاشة المقفلة متل المنبّه (يحتاج إذن USE_FULL_SCREEN_INTENT على أندرويد 14+)
+        if (!"dhikr".equals(kind)) {
+            try {
+                b.setFullScreenIntent(pi, true);
+                b.setPriority(Notification.PRIORITY_MAX);
+                if (Build.VERSION.SDK_INT < 26) b.setDefaults(Notification.DEFAULT_VIBRATE | Notification.DEFAULT_LIGHTS);
+            } catch (Exception ignored) { }
+        }
         if (Build.VERSION.SDK_INT < 26) b.setVibrate(new long[]{0, 400, 220, 400});
 
         int id = (int) (System.currentTimeMillis() % 100000);

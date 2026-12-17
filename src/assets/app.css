@@ -24,7 +24,7 @@
   --r-input:14px;
   --row-h:50px;
   --pad:18px;
-  --num:"Rubik";
+  --num:"PlayfairNum";
   --k:1;
 }
 
@@ -38,6 +38,7 @@ body{
   overscroll-behavior:none;
 }
 body.font-alexandria{--num:"Alexandria"}
+body.font-rubik{--num:"Rubik"}
 
 /* ---------- خلفية معدنية منحنية (تدرّجات برمجية فقط) ---------- */
 .bg{
@@ -145,6 +146,7 @@ html[lang="en"] .eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size
 
 /* ---------- بطاقة المواقيت ---------- */
 .card-times{padding:6px 0 4px}
+.head-tag{font-size:10px;font-weight:500;color:var(--gold);border:1px solid rgba(217,192,140,.42);border-radius:99px;padding:2px 8px;letter-spacing:0}
 .card-head{
   display:flex;align-items:center;justify-content:space-between;
   padding:12px 18px 8px;font-size:11.5px;letter-spacing:0;color:var(--muted);
@@ -278,7 +280,7 @@ input[type=number]{width:70px;text-align:center}
   position:absolute;left:0;right:0;bottom:0;width:100%;max-width:520px;margin:0 auto;
   background:linear-gradient(180deg, rgba(26,29,34,.96), rgba(10,11,13,.99));
   -webkit-backdrop-filter:blur(28px);backdrop-filter:blur(28px);
-  border-radius:26px 26px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom) + 14px);
+  border-radius:26px 26px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom) + 24px);
   border-top:1px solid var(--line);max-height:88vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
 }
 .sheet-body::before{content:"";display:block;width:38px;height:4px;border-radius:99px;background:rgba(255,255,255,.22);margin:0 auto 8px}
@@ -292,7 +294,7 @@ input[type=number]{width:70px;text-align:center}
 }
 .city-item small{display:block;font-size:9.5px;color:var(--muted);margin-top:1px}
 .city-item.on{background:var(--gold-soft);border-color:rgba(217,192,140,.55);color:var(--gold)}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:2px}
 .cal-h{color:var(--muted);text-align:center;padding:2px 0;font-size:9.5px}
 .cal-d{
   background:rgba(255,255,255,.05);border-radius:9px;padding:3px 1px;text-align:center;line-height:1.15;
@@ -338,3 +340,12 @@ input[type=number]{width:70px;text-align:center}
 
 /* شارات قديمة غير مستعملة */
 .dial,.dial-card,.dial-pill,.fab-wrap,.fab-overlay,.hero-body,.ring{display:none !important}
+
+/* ---------- أذكار بعد الصلاة ---------- */
+[hidden]{display:none !important}
+.after-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px}
+.after-card .ac-t{font-size:12.5px;color:var(--ink2);line-height:1.4}
+.after-card .ac-b{font-size:12.5px;color:var(--gold);background:rgba(217,192,140,.14);border:1px solid rgba(217,192,140,.42);border-radius:99px;padding:6px 12px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.dhikr-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.counter-cap{font-size:10px;color:var(--muted);margin-inline-end:6px}
+.counter.done{background:rgba(217,192,140,.22);border-color:rgba(217,192,140,.5)}

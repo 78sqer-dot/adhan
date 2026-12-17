@@ -33,7 +33,7 @@
     dhikrFrom: 'fajr',      /* من ساعة (أو بعد الفجر) */
     dhikrTo: 24,            /* لساعة */
     lang: 'ar',
-    numFont: 'rubik'
+    numFont: 'didone'
   };
 
   var state = load();
@@ -187,13 +187,14 @@
     $('#hijri').textContent = hijri(st.now);
     $('#nextName').textContent = st.next.name;
     var nt = $('#nextTime'); if (nt) nt.textContent = hhmm(st.next.time);
-    var isToday = st.today.some(function (e) { return e.key === st.next.key; });
+    var isToday = sameDay(st.next.date, st.now);
     $('#nextDate').textContent = t('الأذان') + ' ' + hhmm(st.next.time);
     $('#nextAt').textContent = (isToday ? '' : t('غداً') + ' · ') + t(WEEKDAYS[new Date(st.next.date).getDay()]);
 
     buildDial(st);
     fitLayout();
-    var dayT = dayTimes(st.lp.y, st.lp.m, st.lp.d);
+    var fd = isToday ? { y: st.lp.y, m: st.lp.m, d: st.lp.d } : (function () { var t2 = new Date(st.next.date); return { y: t2.getFullYear(), m: t2.getMonth() + 1, d: t2.getDate() }; })();
+    var dayT = dayTimes(fd.y, fd.m, fd.d);
     $('#imsak').textContent = hhmm(dayT.imsak);
     $('#sunrise').textContent = hhmm(dayT.sunrise);
     $('#iftar').textContent = hhmm(dayT.iftar);
@@ -201,10 +202,13 @@
     var list = $('#prayers');
     list.innerHTML = '';
     var nowMs = st.now.getTime();
-    st.today.forEach(function (p) {
+    var dayEvents = isToday ? st.today : st.tomorrow;
+    var tag = $('#timesTag');
+    if (tag) { if (isToday) { tag.hidden = true; } else { tag.hidden = false; tag.textContent = t('غداً'); } }
+    dayEvents.forEach(function (p) {
       var li = document.createElement('li');
       li.className = 'p-row';
-      var isNext = p.key === st.next.key && isToday;
+      var isNext = p.key === st.next.key;
       if (isNext) li.className += ' is-next';
       else if (p.date.getTime() < nowMs) li.className += ' is-past';
       li.innerHTML =
@@ -214,7 +218,34 @@
         '<span class="p-time">' + hhmm(p.time) + '</span>';
       list.appendChild(li);
     });
+    afterPrayer(st);
     tick();
+  }
+
+  /* أذكار بعد الصلاة: بطاقة هادئة تظهر بعد وقت الصلاة بنصف ساعة */
+  var afterDismissed = null;
+  function afterPrayer(st) {
+    var card = document.getElementById('afterCard');
+    if (!card) return;
+    var prev = st.prev;
+    if (!prev || !prev.key) { card.hidden = true; return; }
+    var since = st.now.getTime() - prev.date.getTime();
+    var key = prev.key + '|' + new Date(prev.date).toDateString();
+    if (since < 0 || since > 30 * 60000 || afterDismissed === key) { card.hidden = true; return; }
+    card.hidden = false;
+    var txt = document.getElementById('afterTxt');
+    if (txt) txt.textContent = t('أذكار بعد صلاة') + ' ' + prev.name;
+    var btn = document.getElementById('afterBtn');
+    if (btn) {
+      btn.textContent = t('افتح الأذكار');
+      btn.onclick = function () {
+        afterDismissed = key;
+        card.hidden = true;
+        adhkarKey = 'afterprayer';
+        var tb = document.querySelector('.tab[data-tab="adhkar"]');
+        if (tb) tb.click();
+      };
+    }
   }
 
   var buzzed = false;
@@ -229,6 +260,7 @@
     var cd = document.getElementById('cdVal'); if (cd) cd.textContent = label;
   }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function sameDay(a, b) { var x = new Date(a), y = new Date(b); return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate(); }
   function hourLabel(h) {
     if (window.__lang === 'en') {
       if (h === 24) return '12 AM';
@@ -253,7 +285,7 @@
 
   /* ---------- جدول التنبيهات للطبقة الأصلية ---------- */
   function scheduleNative() {
-    if (!bridge || !bridge.setSchedule) return;
+    var __hasBridge = !!(bridge && bridge.setSchedule);
     var out = [];
     var lp = localNowParts(city.tz);
     for (var k = 0; k < 7; k++) {
@@ -286,6 +318,9 @@
       }
     }
     out = out.filter(function (e) { return e.at > Date.now() + 5000; }).sort(function (a, b) { return a.at - b.at; });
+    window.__lastSchedule = out.slice(0, 400);
+    if (!__hasBridge) return;
+    try { if (bridge.setWidgetCity) bridge.setWidgetCity(t(city.name)); } catch (e) { }
     bridge.setSchedule(JSON.stringify(out.slice(0, 400)));
   }
 
@@ -339,6 +374,7 @@
       d.innerHTML = '<div class="dhikr-text">' + it.t + '</div>' +
         (en ? '<div class="dhikr-en"><span class="dhikr-en-tag">' + t('المعنى') + '</span>' + en[0] + '</div>' : '') +
         '<div class="dhikr-meta"><span class="dhikr-src">' + (en ? en[1] : it.src) + '</span>' +
+        '<span class="counter-cap">' + (done ? t('تم') : t('التكرار')) + '</span>' +
         '<button class="counter' + (done ? ' done' : '') + '"><b>' + (counts[i] || 0) + '/' + it.n + '</b></button></div>';
       var btn = d.querySelector('.counter');
       btn.onclick = function () {
@@ -357,18 +393,71 @@
     document.documentElement.lang = window.__lang;
     document.documentElement.dir = (window.__lang === 'en') ? 'ltr' : 'rtl';
     document.body.classList.toggle('font-alexandria', state.numFont === 'alex');
+    document.body.classList.toggle('font-rubik', state.numFont === 'rubik');
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     render();
     if (!document.getElementById('screen-settings').classList.contains('hidden')) renderSettings();
     if (!document.getElementById('screen-adhkar').classList.contains('hidden')) renderAdhkar();
   }
 
+  /* ---------- موثوقية الإشعارات (MIUI/HyperOS وأمثالها) ---------- */
+  function devName() {
+    try {
+      if (bridge && bridge.deviceInfo) {
+        var p = String(bridge.deviceInfo()).split('|');
+        var man = (p[0] || '').toLowerCase();
+        var m = (p[0] || '') + ' ' + (p[1] || '');
+        if (man.indexOf('xiaomi') >= 0 || man.indexOf('redmi') >= 0 || man.indexOf('poco') >= 0) return 'Xiaomi';
+        if (man.indexOf('samsung') >= 0) return 'Samsung';
+        if (man.indexOf('huawei') >= 0 || man.indexOf('honor') >= 0) return 'Huawei';
+        if (man.indexOf('oppo') >= 0 || man.indexOf('realme') >= 0) return 'Oppo';
+        if (man.indexOf('vivo') >= 0) return 'Vivo';
+        return m.trim() || 'أندرويد';
+      }
+    } catch (e) { }
+    return 'أندرويد';
+  }
+  function reliabilityGroup() {
+    var notifOk = true, exactOk = true, battOk = false;
+    try {
+      if (bridge && bridge.notificationsOn) notifOk = bridge.notificationsOn();
+      if (bridge && bridge.canExactAlarm) exactOk = bridge.canExactAlarm();
+      if (bridge && bridge.isBatteryExempt) battOk = bridge.isBatteryExempt();
+    } catch (e) { }
+    var badge = function (ok) { return ok ? 'مضبوط' : 'يحتاج سماح'; };
+    var rows = [
+      row('إذن الإشعارات', badge(notifOk), function () { if (bridge && bridge.requestNotificationPermission) bridge.requestNotificationPermission(); }),
+      row('المنبّهات الدقيقة', badge(exactOk), function () { if (bridge && bridge.requestExactAlarm) bridge.requestExactAlarm(); }),
+      row('بلا قيود بطارية', badge(battOk), function () { if (bridge && bridge.requestBatteryExemption) bridge.requestBatteryExemption(); })
+    ];
+    if (devName() === 'Xiaomi' || devName() === 'Huawei' || devName() === 'Oppo' || devName() === 'Vivo') {
+      rows.unshift(row('التشغيل التلقائي', 'افتحه واسمح للتطبيق', function () { if (bridge && bridge.openAutostart) bridge.openAutostart(); }));
+      rows.push(row('قفل التطبيق', 'ثبّته في قائمة التطبيقات', function () { openRecentsHelp(); }));
+    }
+    rows.push(row('اختبار المنبّه', 'بعد دقيقة، والتطبيق مسكّر', function () { if (bridge && bridge.testAlarm) bridge.testAlarm(60); }));
+    return group('موثوقية الإشعارات — ' + devName(), rows);
+  }
+  function openRecentsHelp() {
+    sheet('خلّي الإشعارات توصل دايماً', function (body) {
+      var d = document.createElement('div');
+      d.className = 'set-card';
+      d.innerHTML = '<div class="set-row"><div><div class="set-label">١. التشغيل التلقائي</div>' +
+        '<div class="set-sub">اسمح للتطبيق يشتغل من حالو بعد إعادة التشغيل.</div></div></div>' +
+        '<div class="set-row"><div><div class="set-label">٢. بلا قيود بطارية</div>' +
+        '<div class="set-sub">اختر «بلا قيود» بدل «تحسين البطارية».</div></div></div>' +
+        '<div class="set-row"><div><div class="set-label">٣. اقفل التطبيق</div>' +
+        '<div class="set-sub">افتح قائمة التطبيقات الأخيرة، اسحب بطاقة أذان للأسفل وثبّتها (أيقونة القفل).</div></div></div>';
+      body.appendChild(d);
+    });
+  }
+
   function renderSettings() {
     var b = $('#settingsBody');
     b.innerHTML = '';
+    b.appendChild(reliabilityGroup());
     b.appendChild(group('اللغة والخط', [
       selectRow('اللغة', [{ k: 'ar', label: 'العربية' }, { k: 'en', label: 'English' }], state.lang, function (v) { state.lang = v; save(); applyLang(); }),
-      selectRow('خط الأرقام', [{ k: 'rubik', label: 'Rubik' }, { k: 'alex', label: 'Alexandria' }], state.numFont, function (v) { state.numFont = v; save(); applyLang(); })
+      selectRow('خط الأرقام', [{ k: 'didone', label: 'Didone' }, { k: 'rubik', label: 'Rubik' }, { k: 'alex', label: 'Alexandria' }], state.numFont, function (v) { state.numFont = v; save(); applyLang(); })
     ]));
     b.appendChild(group('الموقع', [
       row('المدينة', t(city.name) + ' — ' + t(city.country), function () { openCities(); }),
@@ -573,8 +662,10 @@
     sheet('اتجاه القبلة', function (body) {
       var kaaba = { lat: 21.4225, lng: 39.8262 };
       var toRad = Math.PI / 180, toDeg = 180 / Math.PI;
-      var dLng = (kaaba.lng - city.lng) * toRad;
-      var lat1 = city.lat * toRad, lat2 = kaaba.lat * toRad;
+      var myLat = (state.gps && state.gps.lat) ? state.gps.lat : city.lat;
+      var myLng = (state.gps && state.gps.lng) ? state.gps.lng : city.lng;
+      var dLng = (kaaba.lng - myLng) * toRad;
+      var lat1 = myLat * toRad, lat2 = kaaba.lat * toRad;
       var brg = Math.atan2(Math.sin(dLng), Math.cos(lat1) * Math.tan(lat2) - Math.sin(lat1) * Math.cos(dLng)) * toDeg;
       brg = (brg + 360) % 360;
       var box = document.createElement('div');
@@ -585,7 +676,7 @@
         '<div style="font-size:12px;color:#8892A0">' + t('بالدرجات من الشمال (باتجاه عقارب الساعة)') + '</div>' +
         (bridge && bridge.startCompass ? '<div style="margin-top:10px;font-size:13px;color:#E01F2D">' + t('البوصلة الحيّة تظهر في التطبيق') + '</div>' : '');
       body.appendChild(box);
-      if (bridge && bridge.startCompass) bridge.startCompass(Math.round(brg));
+      if (bridge && bridge.startCompass) bridge.startCompass(Math.round(brg), myLat, myLng);
     });
   }
 

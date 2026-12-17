@@ -3,7 +3,9 @@ package sy.adhan.app;
 import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.AlertDialog;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -220,6 +222,81 @@ public class MainActivity extends Activity {
         public void setSchedule(String json) {
             Scheduler.store(MainActivity.this, json);
             Scheduler.armAll(MainActivity.this);
+            AdhanWidget.updateAll(MainActivity.this);
+            if (AdhanWidget.isScreenOn(MainActivity.this)) AdhanWidget.scheduleNextMinute(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void setWidgetCity(String name) {
+            getSharedPreferences("adhan", MODE_PRIVATE).edit().putString("widgetCity", name == null ? "" : name).apply();
+            AdhanWidget.updateAll(MainActivity.this);
+        }
+
+        /* اسم الشركة — الواجهة تعرض نصايح موثوقية مختلفة حسب الجهاز */
+        @JavascriptInterface
+        public String deviceInfo() {
+            String m = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER;
+            String mo = Build.MODEL == null ? "" : Build.MODEL;
+            return m + "|" + mo + "|" + Build.VERSION.SDK_INT;
+        }
+
+        @JavascriptInterface
+        public boolean isBatteryExempt() {
+            try {
+                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+            } catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface
+        public boolean canExactAlarm() {
+            try {
+                AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                return Build.VERSION.SDK_INT < 31 || (am != null && am.canScheduleExactAlarms());
+            } catch (Exception e) { return true; }
+        }
+
+        @JavascriptInterface
+        public boolean notificationsOn() {
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                return nm != null && nm.areNotificationsEnabled();
+            } catch (Exception e) { return true; }
+        }
+
+        /* شاشة التشغيل التلقائي على MIUI/HyperOS — وإذا ما انفتحت، إعدادات التطبيق */
+        @JavascriptInterface
+        public void openAutostart() {
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    String[][] tries = new String[][]{
+                            {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+                            {"com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity"},
+                            {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+                            {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+                            {"com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+                            {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+                            {"com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity"}
+                    };
+                    for (String[] t : tries) {
+                        try {
+                            Intent i = new Intent();
+                            i.setComponent(new ComponentName(t[0], t[1]));
+                            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            if (getPackageManager().resolveActivity(i, 0) != null) {
+                                startActivity(i);
+                                return;
+                            }
+                        } catch (Exception ignored) { }
+                    }
+                    toast("افتح إعدادات الجهاز وابحث عن «التشغيل التلقائي» لهذا التطبيق");
+                    try {
+                        Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        i.setData(Uri.parse("package:" + getPackageName()));
+                        startActivity(i);
+                    } catch (Exception ignored) { }
+                }
+            });
         }
 
         @JavascriptInterface
@@ -325,11 +402,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void startCompass(final int bearing) {
+        public void startCompass(final int bearing, final double lat, final double lng) {
             runOnUiThread(new Runnable() {
                 public void run() {
                     try {
-                        CompassView v = new CompassView(MainActivity.this, bearing);
+                        float dec = 0f;
+                        try {
+                            dec = new android.hardware.GeomagneticField((float) lat, (float) lng, 0f,
+                                    System.currentTimeMillis()).getDeclination();
+                        } catch (Exception ignored) { }
+                        CompassView v = new CompassView(MainActivity.this, bearing, dec);
                         new AlertDialog.Builder(MainActivity.this)
                                 .setTitle("اتجاه القبلة — " + bearing + "°")
                                 .setView(v)

@@ -3,7 +3,7 @@
 تطبيق أندرويد عربي (RTL) بلا إنترنت: مواقيت الصلوات الخمس، عدّاد للصلاة القادمة، إشعار قبل الأذان وعند الأذان، أذكار وأدعية مع عدّاد، وإشعار ذكر كل ساعة.
 
 - صفحة التركيب: https://78sqer-dot.github.io/adhan/
-- تحميل مباشر: https://github.com/78sqer-dot/adhan/releases/download/adhan-v7/adhan.apk
+- تحميل مباشر: https://github.com/78sqer-dot/adhan/releases/download/adhan-v8/adhan.apk
 - الحساب: معادلات فلكية محلية (زوايا الفجر/العشاء حسب الطريقة المختارة، مذهب العصر، تعديل ±دقائق)، والمنطقة الزمنية من قاعدة الجهاز (`Asia/Damascus`, `Asia/Beirut`) — بلا أي API.
 - الموثوقية: `AlarmManager.setExactAndAllowWhileIdle` + قنوات إشعارات + استثناء البطارية.
 

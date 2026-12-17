@@ -75,6 +75,12 @@ window.EN = {
   'أوقف تحسين البطارية لهذا التطبيق': 'Exempt this app from battery optimisation',
   'اللغة': 'Language',
   'اللغة والخط': 'Language & type',
+  'غداً': 'Tomorrow',
+  'تم': 'Done',
+  'التكرار': 'Count',
+  'أذكار بعد صلاة': 'After-prayer adhkar',
+  'افتح الأذكار': 'Open adhkar',
+
   'العربية': 'العربية',
   'الإنجليزية': 'English',
   'اختر المدينة': 'Choose a city',

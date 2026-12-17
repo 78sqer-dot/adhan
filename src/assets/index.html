@@ -55,6 +55,7 @@
     <section class="glass glass--gold card-times">
       <div class="card-head">
         <span data-i18n="المواقيت">المواقيت</span>
+        <span id="timesTag" class="head-tag" hidden></span>
       </div>
       <ul class="prayers" id="prayers"></ul>
     </section>
@@ -66,6 +67,11 @@
         <div class="mini-cell"><span class="mini-k" data-i18n="الشروق">الشروق</span><b class="mini-v" id="sunrise">06:37</b></div>
         <div class="mini-cell"><span class="mini-k" data-i18n="الإفطار">الإفطار</span><b class="mini-v" id="iftar">16:31</b></div>
       </div>
+    </section>
+
+    <section class="glass after-card" id="afterCard" hidden>
+      <span class="ac-t" id="afterTxt"></span>
+      <button class="ac-b" id="afterBtn">الأذكار</button>
     </section>
 
   </main>
