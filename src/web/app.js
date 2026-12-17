@@ -129,6 +129,30 @@
   }
 
   /* ---------- رسم الشاشة ---------- */
+  function buildDial(st) {
+    var g = document.getElementById('segments');
+    if (!g) return;
+    var R = 118, C = 150, n = 5, gap = 7;
+    var nextIdx = -1;
+    var isToday = st.today.some(function (e) { return e.key === st.next.key; });
+    PRAYERS.forEach(function (p, i) { if (p.key === st.next.key && isToday) nextIdx = i; });
+    var nowMs = st.now.getTime();
+    var html = '';
+    PRAYERS.forEach(function (p, i) {
+      var a0 = -90 + i * (360 / n) + gap / 2;
+      var a1 = -90 + (i + 1) * (360 / n) - gap / 2;
+      var r0 = a0 * Math.PI / 180, r1 = a1 * Math.PI / 180;
+      var x0 = C + R * Math.cos(r0), y0 = C + R * Math.sin(r0);
+      var x1 = C + R * Math.cos(r1), y1 = C + R * Math.sin(r1);
+      var cls = 'seg-future';
+      if (i === nextIdx) cls = 'seg-next';
+      else if (st.today[i] && st.today[i].date.getTime() < nowMs) cls = 'seg-past';
+      html += '<path class="seg ' + cls + '" d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) +
+        ' A' + R + ' ' + R + ' 0 0 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + '"/>';
+    });
+    g.innerHTML = html;
+  }
+
   function render() {
     var st = currentAndNext();
     $('#cityName').textContent = city.name;
@@ -139,6 +163,7 @@
     $('#nextDate').textContent = 'الأذان ' + hhmm(st.next.time);
     $('#nextAt').textContent = (isToday ? '' : 'غداً · ') + WEEKDAYS[new Date(st.next.date).getDay()];
 
+    buildDial(st);
     var t = dayTimes(st.lp.y, st.lp.m, st.lp.d);
     $('#imsak').textContent = hhmm(t.imsak);
     $('#sunrise').textContent = hhmm(t.sunrise);
@@ -175,10 +200,8 @@
     var span = st.prev ? (st.next.date.getTime() - st.prev.date.getTime()) : 3 * 3600 * 1000;
     var done = st.prev ? (st.now.getTime() - st.prev.date.getTime()) : 0;
     var frac = Math.max(0, Math.min(1, done / span));
-    var C = 2 * Math.PI * 52;
-    var fg = document.getElementById('ringFg');
-    fg.setAttribute('stroke-dasharray', C.toFixed(1));
-    fg.setAttribute('stroke-dashoffset', (C * (1 - frac)).toFixed(1));
+    var pv = document.getElementById('pctVal');
+    if (pv) pv.textContent = Math.round(frac * 100) + '%';
   }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
@@ -220,8 +243,30 @@
   }
 
   /* ---------- تبويبات ---------- */
+  var fabWrap = document.getElementById('fabWrap');
+  var overlay = document.createElement('div');
+  overlay.className = 'fab-overlay';
+  document.body.appendChild(overlay);
+  function closeFab() { fabWrap.classList.remove('open'); overlay.classList.remove('on'); }
+  document.getElementById('fabBtn').onclick = function () {
+    var open = !fabWrap.classList.contains('open');
+    fabWrap.classList.toggle('open', open);
+    overlay.classList.toggle('on', open);
+    if (bridge && bridge.tap) bridge.tap();
+  };
+  overlay.onclick = closeFab;
+  document.getElementById('gearBtn').onclick = function () {
+    closeFab();
+    $$('.tab').forEach(function (x) { x.classList.remove('active'); });
+    ['times', 'adhkar', 'settings'].forEach(function (t) {
+      document.getElementById('screen-' + t).classList.toggle('hidden', t !== 'settings');
+    });
+    renderSettings();
+  };
+
   $$('.tab').forEach(function (b) {
     b.addEventListener('click', function () {
+      closeFab();
       $$('.tab').forEach(function (x) { x.classList.remove('active'); });
       b.classList.add('active');
       var tab = b.getAttribute('data-tab');
@@ -471,9 +516,10 @@
 
   /* ---------- ربط ---------- */
   document.getElementById('cityChip').onclick = openCities;
-  document.getElementById('monthBtn').onclick = openMonth;
-  document.getElementById('qiblaBtn').onclick = openQibla;
+  document.getElementById('monthBtn').onclick = function () { closeFab(); openMonth(); };
+  document.getElementById('qiblaBtn').onclick = function () { closeFab(); openQibla(); };
   document.getElementById('testBtn').onclick = function () {
+    closeFab();
     if (bridge && bridge.testAlarm) bridge.testAlarm(60);
     else if (bridge && bridge.testNotification) bridge.testNotification('prayer');
     else alert('تجربة التنبيه متاحة داخل التطبيق.');
@@ -491,6 +537,7 @@
 
   render();
   var hash = (location.hash || '').replace('#', '');
+  if (hash === 'menu') { document.getElementById('fabBtn').click(); }
   if (hash === 'adhkar' || hash === 'settings') {
     var tb = document.querySelector('.tab[data-tab="' + hash + '"]');
     if (tb) tb.click();

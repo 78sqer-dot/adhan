@@ -18,41 +18,42 @@
       </svg>
       <span class="brand-name">أذان</span>
     </div>
+    <div class="top-actions">
+    <button class="icon-btn" id="gearBtn" aria-label="الإعدادات">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19.3 13.5a7.7 7.7 0 0 0 0-3l1.9-1.4-1.9-3.3-2.2.9a7.6 7.6 0 0 0-2.6-1.5L14.1 2h-3.8l-.4 3.2a7.6 7.6 0 0 0-2.6 1.5l-2.2-.9-1.9 3.3 1.9 1.4a7.7 7.7 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.2-.9a7.6 7.6 0 0 0 2.6 1.5l.4 3.2h3.8l.4-3.2a7.6 7.6 0 0 0 2.6-1.5l2.2.9 1.9-3.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </button>
     <button class="city-chip" id="cityChip">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6c-3.6 0-6.5 2.9-6.5 6.5 0 4.8 6.5 12.3 6.5 12.3s6.5-7.5 6.5-12.3c0-3.6-2.9-6.5-6.5-6.5zm0 9a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
       <span id="cityName">بيروت</span>
     </button>
+    </div>
   </header>
 
   <main class="screen" id="screen-times">
 
-    <section class="hero">
+    <section class="hero dial-card">
       <div class="hero-head">
         <span class="eyebrow">الصلاة القادمة</span>
-        <span class="hijri" id="hijri">٨ رجب ١٤٤٨</span>
+        <span class="hijri" id="hijri">8 رجب 1448</span>
       </div>
 
-      <div class="hero-body">
-        <div class="hero-text">
-          <div class="hero-name" id="nextName">العصر</div>
-          <div class="hero-time" id="nextTime">14:13</div>
+      <div class="dial">
+        <svg viewBox="0 0 300 300" aria-hidden="true">
+          <circle class="dial-ticks" cx="150" cy="150" r="139"/>
+          <g id="segments"></g>
+        </svg>
+        <div class="dial-center">
+          <span class="dc-name" id="nextName">العصر</span>
+          <span class="dc-time" id="nextTime">14:13</span>
+          <span class="dc-count" id="ringVal">2:30</span>
         </div>
-        <div class="ring" id="ring">
-          <svg viewBox="0 0 120 120">
-            <circle class="ring-bg" cx="60" cy="60" r="52"/>
-            <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"/>
-          </svg>
-          <div class="ring-in">
-            <span class="ring-label">باقٍ</span>
-            <span class="ring-val" id="ringVal">٣:١٢</span>
-          </div>
-        </div>
+        <div class="dial-pill" id="pctPill"><b id="pctVal">75%</b><span>مضى</span></div>
       </div>
 
       <div class="hero-foot">
-        <span id="nextDate">اليوم · الخميس</span>
+        <span id="nextDate">الأذان 14:13</span>
         <span class="dot-sep">•</span>
-        <span id="nextAt">الأذان ١٤:١٣</span>
+        <span id="nextAt">الخميس</span>
       </div>
     </section>
 
@@ -67,20 +68,6 @@
       </div>
     </section>
 
-    <div class="quick">
-      <button class="quick-btn" id="qiblaBtn">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 3.4 21l8.6-4.3L20.6 21z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        القبلة
-      </button>
-      <button class="quick-btn" id="monthBtn">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="5" width="17.6" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.2 9.6h17.6M8 3.4v3.2M16 3.4v3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        التقويم
-      </button>
-      <button class="quick-btn" id="testBtn">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.2V7a6 6 0 0 1 12 0v2.2c0 3.4 1.4 4.6 1.4 4.6H4.6S6 12.6 6 9.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.6 19.2a2.6 2.6 0 0 0 4.8 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        تجربة التنبيه
-      </button>
-    </div>
 
   </main>
 
@@ -95,7 +82,15 @@
     <div class="set-wrap" id="settingsBody"></div>
   </main>
 
-  <nav class="tabs">
+  <div class="fab-wrap" id="fabWrap">
+    <div class="fab-menu" id="fabMenu">
+      <button class="fab-item" id="qiblaBtn" style="--a:-45deg"><span class="fab-ico"><svg viewBox="0 0 24 24"><path d="M12 2.5 3.4 21l8.6-4.3L20.6 21z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><b>القبلة</b></button>
+      <button class="fab-item" id="monthBtn" style="--a:0deg"><span class="fab-ico"><svg viewBox="0 0 24 24"><rect x="3.2" y="5" width="17.6" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.2 9.6h17.6M8 3.4v3.2M16 3.4v3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>التقويم</b></button>
+      <button class="fab-item" id="testBtn" style="--a:45deg"><span class="fab-ico"><svg viewBox="0 0 24 24"><path d="M6 9.2V7a6 6 0 0 1 12 0v2.2c0 3.4 1.4 4.6 1.4 4.6H4.6S6 12.6 6 9.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.6 19.2a2.6 2.6 0 0 0 4.8 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>تجربة</b></button>
+    </div>
+    <button class="fab" id="fabBtn" aria-label="المزيد"><span class="fab-plus"></span></button>
+  </div>
+  <nav class="tabbar">
     <button class="tab active" data-tab="times">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6 8.8 8.8 0 0 0 0-17.6zm0 3.6V12l3.4 2.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>المواقيت</span>
@@ -103,10 +98,6 @@
     <button class="tab" data-tab="adhkar">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 5.4h6.2a2.6 2.6 0 0 1 2.6 2.6v11a2 2 0 0 0-2-2H4.6zm14.8 0h-6.2a2.6 2.6 0 0 0-2.6 2.6v11a2 2 0 0 1 2-2h6.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
       <span>الأذكار</span>
-    </button>
-    <button class="tab" data-tab="settings">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19.3 13.5a7.7 7.7 0 0 0 0-3l1.9-1.4-1.9-3.3-2.2.9a7.6 7.6 0 0 0-2.6-1.5L14.1 2h-3.8l-.4 3.2a7.6 7.6 0 0 0-2.6 1.5l-2.2-.9-1.9 3.3 1.9 1.4a7.7 7.7 0 0 0 0 3l-1.9 1.4 1.9 3.3 2.2-.9a7.6 7.6 0 0 0 2.6 1.5l.4 3.2h3.8l.4-3.2a7.6 7.6 0 0 0 2.6-1.5l2.2.9 1.9-3.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-      <span>الإعدادات</span>
     </button>
   </nav>
 
