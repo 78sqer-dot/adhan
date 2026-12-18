@@ -69,6 +69,7 @@ public class WidgetConfig extends Activity {
                 cur = cur + 1;
                 if (cur >= WidgetVerse.TEXT.length) cur = -1;
                 try { cfg.put("verse", cur); } catch (Exception ignored) { }
+                persist();
                 vbtn.setText(verseLabel());
             }
         });
@@ -113,6 +114,7 @@ public class WidgetConfig extends Activity {
             btn.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View x) {
                     try { cfg.put(key, val); } catch (Exception ignored) { }
+                    persist();
                     rebuild();
                 }
             });
@@ -124,11 +126,17 @@ public class WidgetConfig extends Activity {
 
     private void rebuild() { recreate(); }
 
+    /** يحفظ الاختيار فوراً: recreate() بيعيد قراءة الإعدادات من التخزين، فبدون هالخطوة بينمسح الاختيار. */
+    private void persist() {
+        try {
+            SharedPreferences p = getSharedPreferences("adhan", MODE_PRIVATE);
+            p.edit().putString("wcfg_" + widgetId, cfg.toString()).apply();
+            Widgets.updateOne(this, widgetId);
+        } catch (Exception ignored) { }
+    }
+
     private void save() {
-        SharedPreferences p = getSharedPreferences("adhan", MODE_PRIVATE);
-        p.edit().putString("wcfg_" + widgetId, cfg.toString()).apply();
-        AppWidgetManager m = AppWidgetManager.getInstance(this);
-        Widgets.updateOne(this, widgetId);
+        persist();
         Intent res = new Intent();
         res.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
         setResult(RESULT_OK, res);
