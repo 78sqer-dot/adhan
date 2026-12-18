@@ -31,7 +31,7 @@ fi
 
 T=$(cat "$GHF")
 RID=$(curl -s -X POST -H "Authorization: token $T" -H "Content-Type: application/json" \
-  -d "{\"tag_name\":\"$TAG\",\"name\":\"adhan v$V\",\"body\":\"نسخة $V\",\"draft\":false,\"prerelease\":false}" \
+  -d "{\"tag_name\":\"$TAG\",\"name\":\"adhan v$V\",\"body\":\"${BODY:-نسخة $V}\",\"draft\":false,\"prerelease\":false}" \
   https://api.github.com/repos/78sqer-dot/adhan/releases | jq -r '.id')
 [ "$RID" = "null" ] && { echo "RELEASE CREATE FAILED"; exit 1; }
 curl -s -X POST -H "Authorization: token $T" -H "Content-Type: application/vnd.android.package-archive" \
