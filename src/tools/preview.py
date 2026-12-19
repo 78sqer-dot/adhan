@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 
 A = '{http://schemas.android.com/apk/res/android}'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RES = os.path.join(ROOT, 'app', 'res')
+RES = os.path.join(ROOT, 'res')
 
 FONTS = {
     '@font/playfairnum': 'PlayfairNum.ttf',
@@ -183,9 +183,9 @@ def build(layout_path, out_dir, w_dp, h_dp, title):
     body = render(root, set())
     html = """<!DOCTYPE html><html><head><meta charset="utf-8">
 <style>
-@font-face{font-family:'PlayfairNum';src:url('file:///workspace/adhan/web/fonts/PlayfairNum.ttf')}
-@font-face{font-family:'NotoKufiArabic-Bold';src:url('file:///workspace/adhan/web/fonts/NotoKufiArabic-Bold.ttf')}
-@font-face{font-family:'Rubik';src:url('file:///workspace/adhan/web/fonts/Rubik.ttf')}
+@font-face{font-family:'PlayfairNum';src:url('file:///workspace/adhan-repo/src/web/fonts/PlayfairNum.ttf')}
+@font-face{font-family:'NotoKufiArabic-Bold';src:url('file:///workspace/adhan-repo/src/web/fonts/NotoKufiArabic-Bold.ttf')}
+@font-face{font-family:'Rubik';src:url('file:///workspace/adhan-repo/src/web/fonts/Rubik.ttf')}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{overflow:hidden}body{background:#0a0b0d;display:flex;align-items:stretch;justify-content:stretch;height:%(h)dpx;width:%(w)dpx;font-family:'Rubik',sans-serif;direction:rtl}
 .v{overflow:hidden;min-width:0}
@@ -216,9 +216,9 @@ def build_variant(layout_path, out_dir, w_dp, h_dp, overrides):
     body = render(root, set())
     html = """<!DOCTYPE html><html><head><meta charset="utf-8">
 <style>
-@font-face{font-family:'PlayfairNum';src:url('file:///workspace/adhan/web/fonts/PlayfairNum.ttf')}
-@font-face{font-family:'NotoKufiArabic-Bold';src:url('file:///workspace/adhan/web/fonts/NotoKufiArabic-Bold.ttf')}
-@font-face{font-family:'Rubik';src:url('file:///workspace/adhan/web/fonts/Rubik.ttf')}
+@font-face{font-family:'PlayfairNum';src:url('file:///workspace/adhan-repo/src/web/fonts/PlayfairNum.ttf')}
+@font-face{font-family:'NotoKufiArabic-Bold';src:url('file:///workspace/adhan-repo/src/web/fonts/NotoKufiArabic-Bold.ttf')}
+@font-face{font-family:'Rubik';src:url('file:///workspace/adhan-repo/src/web/fonts/Rubik.ttf')}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{overflow:hidden}body{background:%(wall)s;display:flex;align-items:stretch;height:%(h)dpx;width:%(w)dpx;font-family:'Rubik',sans-serif;direction:rtl}
 .v{overflow:hidden;min-width:0}

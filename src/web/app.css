@@ -112,6 +112,8 @@ body.font-rubik{--num:"Rubik"}
 
 /* ---------- التخطيط ---------- */
 .screen{display:flex;flex-direction:column;gap:calc(14px * var(--k));flex:1 0 auto}
+/* الشاشة الرئيسية: توزيع الفراغ على الشاشات الطويلة بدل ما يتكدّس كله تحت */
+#screen-times{justify-content:space-between}
 .hidden{display:none !important}
 .section{display:flex;flex-direction:column;gap:8px}
 .section-label{font-size:11px;font-weight:500;color:var(--muted);margin:0;padding:0 2px;letter-spacing:.02em}
@@ -206,7 +208,7 @@ html[lang="en"] .eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size
 .page-head p{margin:0;font-size:12.5px;color:var(--muted)}
 
 /* أذكار */
-.chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0}
+.chips{display:flex;flex-wrap:nowrap;gap:8px;padding:2px 0;overflow-x:auto;overscroll-behavior-x:contain}
 .chips::-webkit-scrollbar{display:none}
 .chip{
   flex:0 0 auto;background:rgba(255,255,255,.06);border:1px solid var(--line);
